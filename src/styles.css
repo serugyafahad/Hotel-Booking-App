@@ -9,3 +9,5 @@
 .brand-signature{font-family:'DM Sans',sans-serif;font-size:7px;line-height:1.2;letter-spacing:2.1px;font-weight:600;color:#a68c69;margin-left:2px}
 .footer-brand .brand-signature{font-size:6px;letter-spacing:1.8px}
 @media(max-width:640px){.brand-signature{font-size:6px;letter-spacing:1.8px}}
+
+.filter-button{cursor:pointer;transition:background .2s,color .2s,border-color .2s}.filter-button.filter-active{background:var(--forest);border-color:var(--forest);color:#fff}
