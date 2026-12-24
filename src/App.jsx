@@ -99,6 +99,7 @@ function App() {
   const [bookingStep, setBookingStep] = useState('stay');
   const [guest, setGuest] = useState({first:'',last:'',email:'',phone:'',requests:''});
   const [confirmed, setConfirmed] = useState(false);
+  const [confirmedReference, setConfirmedReference] = useState('');
   const nights = Math.max(1, Math.round((new Date(checkOut)-new Date(dates))/86400000) || 1);
   const filtered = useMemo(() => stays.filter(s => {
     const matchesDestination = !destination || (s.place + s.name).toLowerCase().includes(destination.toLowerCase());
@@ -118,7 +119,7 @@ function App() {
     }
   };
   const notify = message => { setToast(message); window.setTimeout(() => setToast(''),2800); };
-  const openStay = stay => { setShowTrips(false); setSelectedStay(stay); setSelectedRoom(0); setBookingStep('stay'); setConfirmed(false); window.scrollTo({top:0,behavior:'smooth'}); };
+  const openStay = stay => { setShowTrips(false); setSelectedStay(stay); setSelectedRoom(0); setBookingStep('stay'); setConfirmed(false); setConfirmedReference(''); window.scrollTo({top:0,behavior:'smooth'}); };
   const closeStay = () => { setSelectedStay(null); setShowTrips(false); setBookingStep('stay'); setConfirmed(false); };
   const openTrips = () => { setSelectedStay(null); setShowTrips(true); setMobileMenu(false); window.scrollTo({top:0,behavior:'smooth'}); };
   const cancelDemoTrip = async id => {
@@ -133,7 +134,11 @@ function App() {
   };
 
   const createDemoTrip = async () => {
-    const reference = 'HZN-' + String(selectedStay.id).padStart(2, '0') + '-' + String(Date.now()).slice(-6);
+    if (new Date(checkOut) <= new Date(dates)) {
+      notify('Choose a check-out date after your check-in date.');
+      return;
+    }
+    const reference = 'HZN-' + String(selectedStay.id).padStart(2, '0') + '-' + crypto.randomUUID().slice(0, 8).toUpperCase();
     const trip = {
       id: Date.now() + '-' + selectedStay.id,
       reference,
@@ -182,6 +187,7 @@ function App() {
       trip.createdAt = data.created_at;
     }
     setTrips(items => [trip, ...items]);
+    setConfirmedReference(reference);
     setConfirmed(true);
     setBookingStep('stay');
     window.scrollTo({top:0,behavior:'smooth'});
@@ -202,7 +208,7 @@ function App() {
       <button className="back-link" onClick={closeStay}><ArrowLeft size={16}/> Back to discovery</button>
       <div className="property-heading"><div><div className="eyebrow"><span/> {selectedStay.tag.toUpperCase()}</div><h1>{selectedStay.name}</h1><p><MapPin size={15}/>{selectedStay.place} <span className="property-rating"><Star size={14} fill="currentColor"/> {selectedStay.rating} · {selectedStay.reviews} guest reviews</span></p></div><button className={saved.includes(selectedStay.id)?'save-detail saved':'save-detail'} onClick={()=>toggleSaved(selectedStay.id)}><Heart size={17} fill={saved.includes(selectedStay.id)?'currentColor':'none'}/> {saved.includes(selectedStay.id)?'Saved':'Save stay'}</button></div>
       <div className="property-gallery"><img className="gallery-main" src={imageUrl(selectedStay.images[0],1400)} alt={selectedStay.name}/><img src={imageUrl(selectedStay.images[1],900)} alt="Property interior"/><img src={imageUrl(selectedStay.images[2],900)} alt="Property details"/></div>
-      {confirmed ? <section className="confirmation-panel"><div className="confirmation-icon"><Check size={26}/></div><div className="eyebrow"><span/> REQUEST RECEIVED</div><h2>Your journey starts here.</h2><p>Thank you, {guest.first}. Your demo reservation request for {selectedStay.name} has been recorded in this preview.</p><div className="confirmation-reference">HZN-{String(selectedStay.id).padStart(2,'0')}-DEMO-2027</div><p className="demo-note">This is a demonstration only. No room has been reserved and no payment has been taken.</p><button className="primary-action" onClick={closeStay}>Return to discovery <ArrowRight size={16}/></button></section> : <div className="property-layout">
+      {confirmed ? <section className="confirmation-panel"><div className="confirmation-icon"><Check size={26}/></div><div className="eyebrow"><span/> REQUEST RECEIVED</div><h2>Your journey starts here.</h2><p>Thank you, {guest.first}. Your demo reservation request for {selectedStay.name} has been recorded in this preview.</p><div className="confirmation-reference">{confirmedReference}</div><p className="demo-note">This is a demonstration only. No room has been reserved and no payment has been taken.</p><button className="primary-action" onClick={closeStay}>Return to discovery <ArrowRight size={16}/></button></section> : <div className="property-layout">
         <div className="property-main-column">
           <section className="property-about"><div><div className="eyebrow"><span/> THE STAY</div><h2>A place to <em>settle in.</em></h2></div><p>{selectedStay.description}</p></section>
           <section className="amenities-section"><h3>Thoughtful details</h3><div className="amenity-grid">{selectedStay.amenities.map((a,i)=><div key={a}><span>{[<Waves/>,<Coffee/>,<ShieldCheck/>,<Wifi/>,<Car/>,<Sparkles/>][i%6]}</span>{a}</div>)}</div></section>
