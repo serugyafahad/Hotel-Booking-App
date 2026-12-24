@@ -246,3 +246,11 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
   .newsletter form{width:100%;grid-template-columns:minmax(0,1fr) auto}
   .fx-attribution{padding:0 7% 25px}
 }
+
+@media(max-width:640px){
+  .header-actions{gap:8px}
+  .header-actions .sign-in{width:36px;height:36px;padding:0!important;display:flex;align-items:center;justify-content:center}
+  .trips-nav-button>span,.saved-nav-button>span,.account-trigger>span{display:none}
+  .trips-nav-button,.saved-nav-button,.account-trigger{font-size:0!important}
+  .trips-nav-button svg,.saved-nav-button svg,.account-trigger svg{width:15px;height:15px}
+}
