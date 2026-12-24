@@ -2,7 +2,7 @@
 
 A premium, global hotel discovery and booking experience by VENUS. This repository starts with the responsive discovery experience and is structured to grow into a complete booking product.
 
- > **Current status:** interactive frontend prototype. Saved stays and demo trip requests persist in the current browser only. No live hotel inventory, reservations, authentication, or payment processing is connected.
+ > **Current status:** interactive frontend prototype. Saved stays and demo trip requests persist in the current browser only. No live hotel inventory, reservations, or payment processing is connected. Supabase authentication is implemented but remains inactive until project credentials and provider settings are configured.
 
 ## Product direction
 
@@ -23,6 +23,8 @@ Horizon is the hotel discovery and booking product from VENUS. It is positioned 
 
 ```bash
 npm install
+Copy `.env.example` to `.env.local` and set `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` from your Supabase project before using account authentication.
+
 npm run dev
 ```
 
@@ -40,6 +42,8 @@ npm run preview
 - Curated property cards and ratings
 - Save/unsave property interactions (persisted in the browser)
 - My Trips guest area with locally persisted demo reservation requests
+- Supabase-ready account registration, sign-in, email verification and password recovery UI
+- Authenticated sessions managed by Supabase when project environment variables are configured
 - Demo request reference, stay dates, room and estimated total
 - Cancel a demo request and retain its history
 - Responsive mobile navigation
@@ -75,7 +79,9 @@ The intended design source is the team's Horizon / Hotel Booking Figma file. Fig
 - [ ] Implement full property detail and room selection flow
 - [ ] Add booking, checkout and confirmation states
 - [x] Add guest-side saved stays and My Trips demo management
-- [ ] Add secure account registration, sign-in and cross-device trip sync
+- [x] Add Supabase-backed account registration, sign-in and password recovery integration
+- [ ] Configure Supabase project, email verification templates and redirect URLs
+- [ ] Link guest-side trip history to authenticated accounts and enable cross-device sync
 - [ ] Integrate inventory, payments, authentication and notifications
 - [ ] Add automated tests, accessibility checks and CI
 
