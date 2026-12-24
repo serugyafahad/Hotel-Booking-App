@@ -27,6 +27,7 @@ function App() {
   const [countryCode, setCountryCode] = useState('');
   const [regionCode, setRegionCode] = useState('');
   const [cityName, setCityName] = useState('');
+  const [locality, setLocality] = useState('');
   const countryRegions = useMemo(() => {
     const regionByCode = new Map(worldCountries.map(item => [item.cca2, item.region]));
     return Country.getAllCountries()
@@ -260,7 +261,7 @@ function App() {
   }).sort((a,b) => sortOrder === 'price-low' ? a.price-b.price : sortOrder === 'price-high' ? b.price-a.price : sortOrder === 'rating' ? Number(b.rating)-Number(a.rating) : 0), [destination, activeTab, budgetOnly, sortOrder]);
   const runStaySearch = () => {
     if (dateError) { notify(dateError); return; }
-    const chosen = cityName || (regionCode ? availableRegions.find(region => region.isoCode === regionCode)?.name : '') || selectedCountry?.name || continent;
+    const chosen = locality.trim() || cityName || (regionCode ? availableRegions.find(region => region.isoCode === regionCode)?.name : '') || selectedCountry?.name || continent;
     if (chosen) setDestination(chosen);
     setLocationOpen(false);
     document.getElementById('stays')?.scrollIntoView({ behavior: 'smooth' });
@@ -270,6 +271,7 @@ function App() {
     setCountryCode('');
     setRegionCode('');
     setCityName('');
+    setLocality('');
     setDestination('');
   };
   const toggleSaved = async id => {
@@ -451,10 +453,11 @@ function App() {
       <section className="search-wrap" aria-label="Find a stay"><div className="search-panel"><label className="search-field destination-field"><span className="field-icon"><MapPin size={18}/></span><span className="field-copy"><small>WHERE TO?</small><input list="horizon-destinations" value={destination} onChange={e=>setDestination(e.target.value)} placeholder="Explore destinations"/><datalist id="horizon-destinations">{stays.map(stay=><option key={stay.id} value={stay.place}/>)}</datalist></span></label><label className="search-field"><span className="field-icon"><CalendarDays size={18}/></span><span className="field-copy"><small>CHECK-IN</small><input type="date" value={dates} min={today} onChange={e=>{setDates(e.target.value);if(checkOut<=e.target.value)setCheckOut(addDays(e.target.value,1));}} aria-label="Check-in date"/></span></label><label className="search-field"><span className="field-icon"><CalendarDays size={18}/></span><span className="field-copy"><small>CHECK-OUT</small><input type="date" value={checkOut} min={addDays(dates,1)} onChange={e=>setCheckOut(e.target.value)} aria-label="Check-out date"/></span></label><label className="search-field guest-search"><span className="field-icon"><Users size={18}/></span><span className="field-copy"><small>WHO</small><select value={guests} onChange={e=>setGuests(e.target.value)} aria-label="Guests">{Array.from({length:20},(_,index)=>index+1).map(count=><option key={count} value={String(count)}>{count} {count===1?'guest':'guests'}</option>)}</select></span></label><button className="search-button" onClick={runStaySearch}><Search size={18}/><span>Search stays</span></button></div>
         <div className="location-refine"><button type="button" className="location-refine-toggle" aria-expanded={locationOpen} onClick={()=>setLocationOpen(value=>!value)}><MapPin size={14}/>{locationOpen?'Hide location options':'Choose a precise location'}<span>{continent||selectedCountry?.name||'Anywhere'}</span><span className="location-chevron">{locationOpen?'−':'+'}</span></button>
           {locationOpen&&<div className="location-selectors">
-            <label><small>CONTINENT</small><select value={continent} onChange={e=>{setContinent(e.target.value);setCountryCode('');setRegionCode('');setCityName('');}}><option value="">All continents</option>{CONTINENTS.map(value=><option key={value} value={value}>{value}</option>)}</select></label>
-            <label><small>COUNTRY</small><select value={countryCode} onChange={e=>{setCountryCode(e.target.value);setRegionCode('');setCityName('');}}><option value="">All countries</option>{countryRegions.map(country=><option key={country.isoCode} value={country.isoCode}>{country.flag} {country.name}</option>)}</select></label>
-            <label><small>REGION / STATE / PROVINCE</small><select value={regionCode} disabled={!countryCode||availableRegions.length===0} onChange={e=>{setRegionCode(e.target.value);setCityName('');}}><option value="">All regions</option>{availableRegions.map(region=><option key={region.isoCode} value={region.isoCode}>{region.name}</option>)}</select></label>
+            <label><small>CONTINENT</small><select value={continent} onChange={e=>{setContinent(e.target.value);setCountryCode('');setRegionCode('');setCityName('');setLocality('');}}><option value="">All continents</option>{CONTINENTS.map(value=><option key={value} value={value}>{value}</option>)}</select></label>
+            <label><small>COUNTRY</small><select value={countryCode} onChange={e=>{setCountryCode(e.target.value);setRegionCode('');setCityName('');setLocality('');}}><option value="">All countries</option>{countryRegions.map(country=><option key={country.isoCode} value={country.isoCode}>{country.flag} {country.name}</option>)}</select></label>
+            <label><small>REGION / STATE / PROVINCE</small><select value={regionCode} disabled={!countryCode||availableRegions.length===0} onChange={e=>{setRegionCode(e.target.value);setCityName('');setLocality('');}}><option value="">All regions</option>{availableRegions.map(region=><option key={region.isoCode} value={region.isoCode}>{region.name}</option>)}</select></label>
             <label><small>CITY / TOWN / LOCALITY</small><input list="horizon-cities" value={cityName} disabled={!countryCode} onChange={e=>setCityName(e.target.value)} placeholder={countryCode?'Search cities and towns':'Choose a country first'}/><datalist id="horizon-cities">{availableCities.map((city,index)=><option key={city.name+'-'+index} value={city.name}/>)}</datalist></label>
+            <label><small>DISTRICT / COUNTY / NEIGHBOURHOOD / VILLAGE / POSTCODE</small><input value={locality} onChange={e=>setLocality(e.target.value)} placeholder="Enter a smaller area (optional)"/></label>
             <button type="button" className="location-reset" onClick={resetLocation}>Clear location</button>
           </div>}
         </div></section>
