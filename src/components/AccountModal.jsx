@@ -18,6 +18,12 @@ export default function AccountModal({ onClose, onProfileUpdated }) {
   const [user, setUser] = useState(null);
 
   useEffect(() => {
+    const closeOnEscape = event => { if (event.key === 'Escape') onClose(); };
+    window.addEventListener('keydown', closeOnEscape);
+    return () => window.removeEventListener('keydown', closeOnEscape);
+  }, [onClose]);
+
+  useEffect(() => {
     if (!supabase) return undefined;
     let active = true;
     supabase.auth.getSession().then(({ data }) => {
