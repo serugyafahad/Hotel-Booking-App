@@ -215,7 +215,7 @@ function App() {
       <button className="back-link" onClick={()=>setShowTrips(false)}><ArrowLeft size={16}/> Back to discovery</button>
       <div className="eyebrow"><span/> YOUR HORIZON</div><h1>Journeys, <em>kept close.</em></h1>
       <p className="trips-intro">Your reservation requests and travel details, all in one place.</p>
-      {trips.length===0 ? <div className="trips-empty"><Compass size={30}/><h2>Your next journey starts here.</h2><p>When you submit a demo reservation request, its details will appear here.</p><button className="primary-action" onClick={()=>setShowTrips(false)}>Explore stays <ArrowRight size={16}/></button></div> :
+      {accountDataLoading ? <div className="trips-empty"><Compass size={30}/><h2>Gathering your journeys.</h2><p>Syncing your saved travel details securely.</p></div> : trips.length===0 ? <div className="trips-empty"><Compass size={30}/><h2>Your next journey starts here.</h2><p>When you submit a demo reservation request, its details will appear here.</p><button className="primary-action" onClick={()=>setShowTrips(false)}>Explore stays <ArrowRight size={16}/></button></div> :
       <div className="trip-list">{trips.map(trip=><article className="trip-card" key={trip.id}>
         <div className="trip-card-image" style={{backgroundImage:'url('+imageUrl(trip.image,900)+')'}}/>
         <div className="trip-card-content"><div className="trip-card-top"><span className="eyebrow"><span/> DEMO RESERVATION</span><span className={'trip-status '+trip.status}>{trip.status==='cancelled'?'Cancelled':'Request received'}</span></div>
