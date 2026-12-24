@@ -1,26 +1,41 @@
 # Supabase database setup
 
-## Apply the initial schema
+## Migration order
 
-1. Open the Horizon project in Supabase.
-2. Open **SQL Editor** → **New query**.
-3. Apply `202612250001_initial_guest_schema.sql` first.
-4. Apply `202612250002_harden_guest_data_security.sql` second.
-5. Confirm that `profiles`, `bookings`, and `saved_stays` appear under **Table Editor** and RLS is enabled.
+The hosted Horizon project already has these migrations applied. For a fresh environment, apply them in timestamp order:
 
-The migrations enable Row Level Security on every guest-owned table and restrict booking cancellation to the owner of a pending request. Policies restrict profile, booking, and saved-stay rows to the authenticated owner. A database trigger creates a profile row when a Supabase Auth user is created.
+1. `202612250001_initial_guest_schema.sql` — profiles, demo bookings and saved stays.
+2. `202612250002_harden_guest_data_security.sql` — internal profile trigger, restricted booking updates and owner-only pending cancellation.
+3. `202612250003_create_horizon_early_access_list.sql` — consent-based early-access signups.
 
-## Important prototype boundary
+The earlier hardening migrations in this folder document the security changes that were applied before the consolidated hardening migration. Do not reapply an old migration manually to an already-migrated project.
 
-The current website stores signed-in users' saved property IDs and demo trip requests in these RLS-protected tables. Signed-out guest data remains in browser local storage and is not automatically merged into an account on sign-in. The booking flow is still a demonstration: it does not check inventory, reserve a real room, or take payment.
+## Data access model
 
-Signed-in saved stays and demo trip requests now use these tables. Booking cancellation updates only the booking status; the database grants authenticated clients column-level update permission for that field. Do not disable RLS and do not put a Supabase secret/service-role key in the browser.
+- `profiles`: authenticated users can read and update only their own profile.
+- `saved_stays`: authenticated users can manage only their own saved property IDs.
+- `bookings`: authenticated users can create and read their own demo requests. Browser clients may update only the status column, and the RLS policy permits only a one-way transition from `request_received` to `cancelled`.
+- `interest_signups`: signed-out and signed-in visitors may insert a normalized email with explicit consent. Client roles cannot read, enumerate, update or delete subscriber records.
 
-## Required frontend environment
+RLS is enabled on all four tables. The auth profile trigger is not executable as a public RPC. Never disable RLS and never put a Supabase service-role or secret key in browser code.
 
-Set these locally in `.env.local` and in the hosting provider's environment settings:
+## Frontend environment
+
+Set these in `.env.local` and the hosting provider's environment settings:
 
 - `VITE_SUPABASE_URL`
-- `VITE_SUPABASE_ANON_KEY` (the Supabase publishable key is accepted by this variable)
+- `VITE_SUPABASE_PUBLISHABLE_KEY`
 
-Never commit `.env.local`.
+Existing installations using `VITE_SUPABASE_ANON_KEY` remain supported by the frontend compatibility fallback. Never commit `.env.local`.
+
+## Guest data behaviour
+
+Signed-in users' profiles, saved stays and demo trip requests are stored in Supabase. Signed-out guest saves and requests stay in browser local storage. On sign-in, the app imports those guest records into the user's account using the database's unique constraints to make repeated imports safe.
+
+## Early-access list
+
+The early-access form stores the normalized email address, consent flag and consent timestamp. The public client can submit a record but cannot read the table. No newsletter or transactional email provider is connected yet, so sign-up capture is not the same as automated email delivery.
+
+## Prototype boundary
+
+The booking flow is a demonstration. It does not check hotel inventory, reserve a real room, confirm supplier availability, or take payment. Property content, room prices, ratings and availability shown in the UI are illustrative. Taxes and property fees are intentionally not invented.
