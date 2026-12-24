@@ -30,7 +30,7 @@ function App() {
   const countryRegions = useMemo(() => {
     const regionByCode = new Map(worldCountries.map(item => [item.cca2, item.region]));
     return Country.getAllCountries()
-      .map(country => ({ ...country, continent: regionByCode.get(country.isoCode) || '' }))
+      .map(country => { const world = worldCountries.find(item => item.cca2 === country.isoCode); const region = regionByCode.get(country.isoCode) || ''; const continentName = region === 'Americas' ? (world?.subregion === 'South America' ? 'South America' : 'North America') : region; return { ...country, continent: continentName }; })
       .filter(country => !continent || country.continent === continent)
       .sort((a,b) => a.name.localeCompare(b.name));
   }, [continent]);
@@ -251,7 +251,10 @@ function App() {
   const dateError = validateStayDates(dates, checkOut, today);
   const displayCurrency = ratesReady && exchangeRates[currency] ? currency : 'USD';
   const filtered = useMemo(() => stays.filter(s => {
-    const matchesDestination = !destination || (s.place + s.name).toLowerCase().includes(destination.toLowerCase());
+    const countryName = s.place.split(',').slice(-1)[0].trim();
+    const countryInfo = worldCountries.find(item => item.name.common.toLowerCase() === countryName.toLowerCase());
+    const stayContinent = countryInfo?.region === 'Americas' ? (countryInfo?.subregion === 'South America' ? 'South America' : 'North America') : countryInfo?.region;
+    const matchesDestination = !destination || (s.place + s.name).toLowerCase().includes(destination.toLowerCase()) || (CONTINENTS.includes(destination) && stayContinent === destination);
     const matchesTab = activeTab === 'For you' || (activeTab === 'Coastal escapes' && /coast|bali|ocean/i.test(s.place+' '+s.tag)) || (activeTab === 'Design-led' && /design|cultural/i.test(s.tag)) || (activeTab === 'Under the radar' && /quiet|countryside|nature/i.test(s.tag));
     return matchesDestination && matchesTab && (!budgetOnly || s.price < 350);
   }).sort((a,b) => sortOrder === 'price-low' ? a.price-b.price : sortOrder === 'price-high' ? b.price-a.price : sortOrder === 'rating' ? Number(b.rating)-Number(a.rating) : 0), [destination, activeTab, budgetOnly, sortOrder]);
