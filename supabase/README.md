@@ -4,11 +4,11 @@
 
 1. Open the Horizon project in Supabase.
 2. Open **SQL Editor** → **New query**.
-3. Open `supabase/migrations/202612250001_initial_guest_schema.sql` in this repository.
-4. Copy the complete SQL into the editor and run it.
-5. Confirm that `profiles`, `bookings`, and `saved_stays` appear under **Table Editor**.
+3. Apply `202612250001_initial_guest_schema.sql` first.
+4. Apply `202612250002_harden_guest_data_security.sql` second.
+5. Confirm that `profiles`, `bookings`, and `saved_stays` appear under **Table Editor** and RLS is enabled.
 
-The migration enables Row Level Security on every guest-owned table. Policies restrict profile, booking, and saved-stay rows to the authenticated owner. A database trigger creates a profile row when a Supabase Auth user is created.
+The migrations enable Row Level Security on every guest-owned table and restrict booking cancellation to the owner of a pending request. Policies restrict profile, booking, and saved-stay rows to the authenticated owner. A database trigger creates a profile row when a Supabase Auth user is created.
 
 ## Important prototype boundary
 
