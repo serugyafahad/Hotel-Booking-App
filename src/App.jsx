@@ -237,6 +237,20 @@ function App() {
     }
   };
   const notify = message => { setToast(message); window.setTimeout(() => setToast(''),2800); };
+  const changeCurrency = async next => {
+    const previous = currency;
+    setCurrency(next);
+    try {
+      if (authUser && supabase) {
+        const { error } = await supabase.from('profiles').upsert({ id: authUser.id, preferred_currency: next }, { onConflict: 'id' });
+        if (error) throw error;
+      }
+      try { localStorage.setItem('horizon-currency', next); } catch {}
+    } catch {
+      setCurrency(previous);
+      notify('Currency preference could not be saved. Your previous setting has been restored.');
+    }
+  };
   const joinEarlyAccess = async event => {
     event.preventDefault();
     const email = interestEmail.trim().toLowerCase();
@@ -352,7 +366,7 @@ function App() {
     <header className="topbar">
       <a className="wordmark" href="#" onClick={e=>{e.preventDefault();closeStay();}} aria-label="Horizon from VENUS"><span className="brand-mark">H</span><span className="brand-lockup"><span className="brand-name">horizon</span><span className="brand-signature">from VENUS</span></span></a>
       <nav className={mobileMenu?'main-nav open':'main-nav'}><a className={!selectedStay?'nav-active':''} href="#discover" onClick={()=>{closeStay();setMobileMenu(false);}}>Discover</a><a href="#collections" onClick={()=>{closeStay();setShowTrips(false);setShowSaved(false);setMobileMenu(false);}}>Collections</a><a href="#about" onClick={()=>{closeStay();setShowTrips(false);setShowSaved(false);setMobileMenu(false);}}>Our philosophy</a></nav>
-      <div className="header-actions"><label className="currency-control"><span>DISPLAY</span><select aria-label="Display currency" value={displayCurrency} disabled={!ratesReady} onChange={async e=>{const next=e.target.value;setCurrency(next);try{localStorage.setItem('horizon-currency',next);}catch{}if(authUser&&supabase){const {error}=await supabase.from('profiles').upsert({id:authUser.id,preferred_currency:next},{onConflict:'id'});if(error)notify('Currency preference could not be saved to your profile.');}}}><option value="USD">USD</option><option value="UGX">UGX</option><option value="EUR">EUR</option><option value="GBP">GBP</option><option value="KES">KES</option><option value="TZS">TZS</option><option value="RWF">RWF</option><option value="ZAR">ZAR</option></select></label><button className="sign-in trips-nav-button" onClick={openTrips} aria-label={`My trips, ${trips.length} requests`}><CalendarDays size={14}/><span>My trips ({trips.length})</span></button><button className="sign-in saved-nav-button" onClick={openSaved} aria-label={`Saved stays, ${saved.length}`}><Heart size={14}/><span>Saved ({saved.length})</span></button><button className="sign-in account-trigger" onClick={()=>setShowAccount(true)} aria-label="Open account"><UserRound size={14}/><span>Account</span></button><button className="menu-toggle" onClick={()=>setMobileMenu(!mobileMenu)} aria-label="Toggle menu">{mobileMenu?<X/>:<Menu/>}</button></div>
+      <div className="header-actions"><label className="currency-control"><span>DISPLAY</span><select aria-label="Display currency" value={displayCurrency} disabled={!ratesReady} onChange={e=>changeCurrency(e.target.value)}><option value="USD">USD</option><option value="UGX">UGX</option><option value="EUR">EUR</option><option value="GBP">GBP</option><option value="KES">KES</option><option value="TZS">TZS</option><option value="RWF">RWF</option><option value="ZAR">ZAR</option></select></label><button className="sign-in trips-nav-button" onClick={openTrips} aria-label={`My trips, ${trips.length} requests`}><CalendarDays size={14}/><span>My trips ({trips.length})</span></button><button className="sign-in saved-nav-button" onClick={openSaved} aria-label={`Saved stays, ${saved.length}`}><Heart size={14}/><span>Saved ({saved.length})</span></button><button className="sign-in account-trigger" onClick={()=>setShowAccount(true)} aria-label="Open account"><UserRound size={14}/><span>Account</span></button><button className="menu-toggle" onClick={()=>setMobileMenu(!mobileMenu)} aria-label="Toggle menu">{mobileMenu?<X/>:<Menu/>}</button></div>
     </header>
 
     {selectedStay ? <main className="property-page">
