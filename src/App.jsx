@@ -148,6 +148,12 @@ function App() {
         bookingRows.length ? supabase.from('bookings').upsert(bookingRows, { onConflict: 'reference', ignoreDuplicates: true }) : Promise.resolve({ error: null })
       ]);
       if (!active) return;
+      if (migrations.every(result => !result.error)) {
+        try {
+          localStorage.removeItem('horizon-saved');
+          localStorage.removeItem('horizon-trips');
+        } catch {}
+      }
 
       const [savedResult, bookingsResult, profileResult] = await Promise.all([
         supabase.from('saved_stays').select('property_id').order('created_at', { ascending: false }),
