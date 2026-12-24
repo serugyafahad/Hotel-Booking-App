@@ -2,7 +2,7 @@
 
 A premium, global hotel discovery and booking experience by VENUS. This repository starts with the responsive discovery experience and is structured to grow into a complete booking product.
 
-> **Current status:** visual frontend foundation (v0.1). Search interactions and saved stays are client-side demo behaviour. No live hotel inventory, reservations, authentication, or payment processing is connected.
+ > **Current status:** interactive frontend prototype. Saved stays and demo trip requests persist in the current browser only. No live hotel inventory, reservations, authentication, or payment processing is connected.
 
 ## Product direction
 
@@ -38,7 +38,10 @@ npm run preview
 - Editorial hero and destination search
 - Date and guest selectors
 - Curated property cards and ratings
-- Save/unsave property interactions
+- Save/unsave property interactions (persisted in the browser)
+- My Trips guest area with locally persisted demo reservation requests
+- Demo request reference, stay dates, room and estimated total
+- Cancel a demo request and retain its history
 - Responsive mobile navigation
 - Brand story and newsletter interaction
 
@@ -71,7 +74,8 @@ The intended design source is the team's Horizon / Hotel Booking Figma file. Fig
 - [ ] Import Figma variables, components, styles and assets
 - [ ] Implement full property detail and room selection flow
 - [ ] Add booking, checkout and confirmation states
-- [ ] Add account, saved collections and trip management
+- [x] Add guest-side saved stays and My Trips demo management
+- [ ] Add secure account registration, sign-in and cross-device trip sync
 - [ ] Integrate inventory, payments, authentication and notifications
 - [ ] Add automated tests, accessibility checks and CI
 
