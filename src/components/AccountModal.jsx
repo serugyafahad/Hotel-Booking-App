@@ -23,9 +23,10 @@ export default function AccountModal({ onClose, onProfileUpdated }) {
     supabase.auth.getSession().then(({ data }) => {
       if (active) setUser(data.session?.user ?? null);
     });
-    const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, session) => {
+    const { data: { subscription } } = supabase.auth.onAuthStateChange((event, session) => {
       if (active) {
         setUser(session?.user ?? null);
+        if (event === 'PASSWORD_RECOVERY') setMode('update-password');
         setMessage('');
         setError('');
         setEditingProfile(false);
@@ -130,6 +131,7 @@ export default function AccountModal({ onClose, onProfileUpdated }) {
       <h2 id="account-title">{user ? 'Welcome, ' + (profile.full_name || user.user_metadata?.full_name || 'traveller') + '.' : mode === 'signup' ? 'A journey of your own.' : mode === 'recovery' ? 'Find your way back.' : 'Welcome back.'}</h2>
       <p className="account-intro">{user ? 'Your account and travel profile are securely connected.' : 'Sign in to keep your travel details together across your devices.'}</p>
       {!isSupabaseConfigured ? <div className="account-setup"><LockKeyhole size={24}/><strong>Secure accounts are being configured.</strong><p>Connect a Supabase project by adding VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY to your local environment and deployment settings. No password is collected until the secure service is configured.</p></div>
+      : mode === 'update-password' ? <form className="account-form" onSubmit={submit}><label>NEW PASSWORD<input required type="password" minLength={8} autoComplete="new-password" value={password} onChange={e=>setPassword(e.target.value)} placeholder="At least 8 characters"/></label>{error && <p className="account-error" role="alert">{error}</p>}<button className="primary-action" type="submit" disabled={busy}>{busy?'Updating…':'Update password'} <ArrowRight size={16}/></button></form>
       : user ? <div className="account-profile">
         <div className="account-avatar"><UserRound/></div>
         <strong>{profile.full_name || user.user_metadata?.full_name || 'Horizon traveller'}</strong>
