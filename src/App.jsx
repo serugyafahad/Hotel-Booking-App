@@ -415,7 +415,7 @@ function App() {
     </main>}
     <footer><a className="wordmark footer-brand" href="#" onClick={e=>{e.preventDefault();closeStay();}} aria-label="Horizon from VENUS"><span className="brand-mark">H</span><span className="brand-lockup"><span className="brand-name">horizon</span><span className="brand-signature">from VENUS</span></span></a><span>Extraordinary stays, thoughtfully found.</span><div><a href="#about">About</a><a href="#stays">Explore</a><a href="#faq">Help & FAQs</a></div><small>© {new Date().getFullYear()} Horizon from VENUS. Preview experience.</small></footer>
     {toast&&<div className="toast">{toast}</div>}
-    {showAccount&&<AccountModal onClose={()=>setShowAccount(false)} onProfileUpdated={profile=>{if(profile.preferred_currency)setCurrency(profile.preferred_currency);}}/> }
+    {showAccount&&<AccountModal onClose={()=>setShowAccount(false)} onProfileUpdated={profile=>{if(profile.preferred_currency)setCurrency(profile.preferred_currency);const nameParts=(profile.full_name||'').trim().split(/\s+/);setGuest(current=>({...current,first:nameParts[0]||current.first,last:nameParts.slice(1).join(' ')||current.last,phone:profile.phone||current.phone}));}}/> }
     {lightboxImage&&<div className="lightbox-overlay" role="presentation" onMouseDown={e=>{if(e.target===e.currentTarget)setLightboxImage(null);}}><button className="lightbox-close" onClick={()=>setLightboxImage(null)} aria-label="Close photo viewer"><X/></button><img src={lightboxImage.src} alt={lightboxImage.alt}/><p>{lightboxImage.alt}</p></div> }
   </div>;
 }
