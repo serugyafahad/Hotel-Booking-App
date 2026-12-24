@@ -20,8 +20,16 @@ function App() {
   const [mobileMenu, setMobileMenu] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
   const [activeTab, setActiveTab] = useState('For you');
+  const [budgetOnly, setBudgetOnly] = useState(false);
   const [toast, setToast] = useState('');
-  const filtered = useMemo(() => stays.filter(s => !destination || (s.place + s.name).toLowerCase().includes(destination.toLowerCase())), [destination]);
+  const filtered = useMemo(() => stays.filter(s => {
+    const matchesDestination = !destination || (s.place + s.name).toLowerCase().includes(destination.toLowerCase());
+    const matchesTab = activeTab === 'For you'
+      || (activeTab === 'Coastal escapes' && /coast|ulu watu|bali|ocean/i.test(s.place + ' ' + s.tag))
+      || (activeTab === 'Design-led' && /design|cultural/i.test(s.tag))
+      || (activeTab === 'Under the radar' && /quiet|countryside|nature/i.test(s.tag));
+    return matchesDestination && matchesTab && (!budgetOnly || s.price < 350);
+  }), [destination, activeTab, budgetOnly]);
   const toggleSaved = id => setSaved(v => v.includes(id) ? v.filter(x => x !== id) : [...v, id]);
   const runSearch = () => { setSearchOpen(false); setToast(destination ? `Showing stays matching “${destination}”` : 'Explore all extraordinary stays'); setTimeout(() => setToast(''), 2800); };
 
@@ -63,7 +71,7 @@ function App() {
 
       <section className="stays-section" id="stays">
         <div className="section-heading"><div><div className="eyebrow"><span/> THE HORIZON EDIT</div><h2>Stays worth <em>the journey.</em></h2></div><a className="view-all" href="#stays">View all stays <ArrowRight size={16}/></a></div>
-        <div className="stay-toolbar"><div className="tabs">{['For you','Coastal escapes','Design-led','Under the radar'].map(t=><button key={t} className={activeTab===t?'tab active':'tab'} onClick={()=>setActiveTab(t)}>{t}</button>)}</div><button className="filter-button"><SlidersHorizontal size={15}/> Filters</button></div>
+        <div className="stay-toolbar"><div className="tabs">{['For you','Coastal escapes','Design-led','Under the radar'].map(t=><button key={t} className={activeTab===t?'tab active':'tab'} onClick={()=>setActiveTab(t)}>{t}</button>)}</div><button className={budgetOnly ? "filter-button filter-active" : "filter-button"} onClick={() => setBudgetOnly(v => !v)} aria-pressed={budgetOnly}><SlidersHorizontal size={15}/>{budgetOnly ? "Under $350 · On" : "Under $350"}</button></div>
         <div className="stay-grid">{filtered.map((stay,i)=><motion.article className="stay-card" key={stay.id} initial={{opacity:0,y:18}} whileInView={{opacity:1,y:0}} viewport={{once:true}} transition={{duration:.45,delay:i*.06}}>
           <div className="stay-photo"><img src={imageUrl(stay.image)} alt={stay.name}/><span className="stay-tag">{stay.tag}</span><button className={saved.includes(stay.id)?'save-button saved':'save-button'} onClick={()=>toggleSaved(stay.id)} aria-label={saved.includes(stay.id)?'Remove from saved':'Save stay'}><Heart size={18} fill={saved.includes(stay.id)?'currentColor':'none'}/></button></div>
           <div className="stay-meta"><div><h3>{stay.name}</h3><p><MapPin size={13}/>{stay.place}</p></div><div className="rating"><Star size={13} fill="currentColor"/>{stay.rating} <span>({stay.reviews})</span></div></div>
