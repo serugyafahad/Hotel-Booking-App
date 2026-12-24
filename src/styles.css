@@ -153,3 +153,21 @@
 .account-profile .account-verified{font-size:9px;color:#607b64;padding:6px 10px;background:#edf3eb}
 .account-privacy{display:flex;justify-content:center;align-items:center;gap:6px;margin:25px 0 0;color:#929b93;font-size:9px}
 @media(max-width:600px){.account-modal{padding:36px 23px 24px}.account-modal h2{font-size:31px}.account-links{flex-direction:column;align-items:flex-start}.account-trigger{margin-left:0}}
+
+
+/* Guest profile editor */
+.account-form select{width:100%;height:46px;padding:0 12px;border:1px solid #dfe3dc;background:#fff;color:#24362d;font:12px Arial,sans-serif;letter-spacing:0}
+.account-form select:focus{outline:1px solid #8b9d89;border-color:#8b9d89}
+.account-profile-form{width:100%;margin-top:12px;text-align:left}
+.account-profile-form .primary-action{margin-top:5px}
+.account-profile-actions{width:100%;display:grid;gap:12px;margin-top:12px}
+.account-profile-facts{display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:15px;background:#f1f2ed;border:1px solid #e1e5dc}
+.account-profile-facts>span{display:flex;flex-direction:column;gap:7px;font-size:11px;color:#52645a;overflow-wrap:anywhere}
+.account-profile-facts small{font-size:8px;letter-spacing:1px;color:#89938c;font-weight:700}
+.account-secondary{width:100%;min-height:42px;border:1px solid #d7ddd4;background:transparent;color:#66766b;font-size:10px;cursor:pointer}
+.account-secondary:hover{background:#f1f2ed}
+.account-loading{font-size:10px;color:#7b8780}
+.account-profile-form .account-secondary{margin-top:-4px}
+.account-profile .account-error,.account-profile .account-message{width:100%}
+.account-form button:disabled,.account-profile button:disabled{opacity:.6;cursor:wait}
+@media(max-width:600px){.account-profile-facts{grid-template-columns:1fr 1fr}.account-profile-form{gap:14px}}
