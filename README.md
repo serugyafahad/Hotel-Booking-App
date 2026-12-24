@@ -1,6 +1,6 @@
-# Horizon — Hotel Booking App
+# Horizon from VENUS — Hotel Discovery & Booking
 
-A premium, global hotel discovery and booking experience. This repository starts with the responsive discovery experience and is structured to grow into a complete booking product.
+A premium, global hotel discovery and booking experience by VENUS. This repository starts with the responsive discovery experience and is structured to grow into a complete booking product.
 
 > **Current status:** visual frontend foundation (v0.1). Search interactions and saved stays are client-side demo behaviour. No live hotel inventory, reservations, authentication, or payment processing is connected.
 
@@ -8,9 +8,9 @@ A premium, global hotel discovery and booking experience. This repository starts
 
 **Discover extraordinary stays. Book with confidence. Travel beautifully.**
 
-Horizon is positioned as an editorial hotel discovery platform: curated properties, thoughtful storytelling, transparent prices, and a calm booking journey. The product is intended for a global audience from day one.
+Horizon is the hotel discovery and booking product from VENUS. It is positioned as an editorial hotel discovery platform: curated properties, thoughtful storytelling, transparent prices, and a calm booking journey. The product is intended for a global audience from day one.
 
-## Stack
+## Brand architecture\n\n- **Product:** Horizon\n- **Parent brand:** VENUS\n- **Public signature:** Horizon from VENUS\n\nHorizon has its own product identity while carrying the VENUS parent-brand signature.\n\n## Stack
 
 - React 19 + Vite
 - React Router
