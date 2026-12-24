@@ -181,3 +181,5 @@
 .saved-nav-button{display:inline-flex;align-items:center;gap:7px}
 @media(max-width:720px){.saved-page{width:90%;padding:25px 0 75px}}
 @media(max-width:640px){.saved-nav-button{font-size:0!important;padding:9px!important;width:36px;height:36px;justify-content:center}.saved-nav-button svg{width:16px;height:16px}}
+
+.account-profile-hint{display:block;font-size:9px;line-height:1.6;color:#8a948c;letter-spacing:0;font-weight:400}
