@@ -2,13 +2,16 @@
 
 ## Migration order
 
-The hosted Horizon project already has these migrations applied. For a fresh environment, apply them in timestamp order:
+The hosted Horizon project has the following migrations applied. For a fresh environment, replay the SQL files in timestamp order:
 
-1. `202612250001_initial_guest_schema.sql` — profiles, demo bookings and saved stays.
-2. `202612250002_harden_guest_data_security.sql` — internal profile trigger, restricted booking updates and owner-only pending cancellation.
-3. `202612250003_create_horizon_early_access_list.sql` — consent-based early-access signups.
+1. `20261224224825_secure_profile_trigger_and_saved_stays_policies.sql` — guarded hardening for profile trigger execution and duplicate saved-stay policy.
+2. `20261224224840_limit_booking_updates_to_status.sql` — guarded column-level booking update privileges.
+3. `20261224224927_restrict_demo_booking_cancellation_transition.sql` — guarded owner-only pending cancellation policy.
+4. `20261224230349_create_horizon_early_access_list.sql` — consent-based early-access signups.
+5. `202612250001_initial_guest_schema.sql` — profiles, demo bookings and saved stays.
+6. `202612250002_harden_guest_data_security.sql` — final consolidated security hardening.
 
-The earlier hardening migrations in this folder document the security changes that were applied before the consolidated hardening migration. Do not reapply an old migration manually to an already-migrated project.
+The first three migrations were originally applied to the hosted database before the initial schema file was added to the repository. They are guarded so replaying the timestamp-sorted folder on a fresh database is safe. The final hardening migration reapplies the required restrictions after the guest tables exist.
 
 ## Data access model
 
