@@ -123,10 +123,12 @@ function App() {
       if (!profileResult.error) {
         const fullName = profileResult.data?.full_name || user.user_metadata?.full_name || '';
         const nameParts = fullName.trim().split(/\s+/);
+        const firstName = nameParts[0] || '';
+        const lastName = nameParts.slice(1).join(' ');
         setGuest(current => ({
           ...current,
-          first: current.first || nameParts.shift() || '',
-          last: current.last || nameParts.join(' '),
+          first: current.first || firstName,
+          last: current.last || lastName,
           email: current.email || user.email || '',
           phone: current.phone || profileResult.data?.phone || ''
         }));
