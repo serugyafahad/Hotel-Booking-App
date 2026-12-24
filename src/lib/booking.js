@@ -65,3 +65,12 @@ export function getBookingStatusLabel(status) {
     completed: 'Completed'
   })[status] || 'Status pending';
 }
+
+export function convertCurrencyFromUSD(amount, currency = 'USD', rates = { USD: 1 }) {
+  const numericAmount = Number(amount);
+  const rate = Number(rates?.[currency]);
+  if (!Number.isFinite(numericAmount) || !Number.isFinite(rate) || rate <= 0) {
+    return { amount: Number.isFinite(numericAmount) ? numericAmount : 0, currency: 'USD' };
+  }
+  return { amount: Math.round(numericAmount * rate * 100) / 100, currency };
+}
