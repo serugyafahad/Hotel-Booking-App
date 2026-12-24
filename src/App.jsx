@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { motion } from 'framer-motion';
 import { ArrowLeft, ArrowRight, CalendarDays, Check, ChevronDown, Compass, Heart, MapPin, Menu, Search, SlidersHorizontal, Sparkles, Star, Users, X, Wifi, Coffee, Waves, Car, ShieldCheck, BedDouble } from 'lucide-react';
+import AccountModal from './components/AccountModal';
 
 const stays = [
   { id: 1, name: 'The Aster House', place: 'Amalfi Coast, Italy', price: 420, rating: '4.98', reviews: 128, tag: 'Exceptional design', image: 'photo-1533105079780-92b9be482077', description: 'A quiet hillside retreat above the Mediterranean, where sunlit terraces, thoughtful interiors and the rhythm of the coast shape every stay.', images: ['photo-1533105079780-92b9be482077','photo-1511818966892-d7d671e672a2','photo-1600607687939-ce8a6c25118c'], amenities: ['Sea-view terrace','Outdoor pool','Breakfast included','Complimentary Wi-Fi','Airport transfer'], rooms: [{name:'Classic sea-view room',detail:'King bed · 28 m² · Balcony',price:420},{name:'Terrace suite',detail:'King bed · 46 m² · Private terrace',price:560}] },
@@ -21,6 +22,7 @@ function App() {
   const [saved, setSaved] = useState(() => { try { return JSON.parse(localStorage.getItem('horizon-saved') || '[]'); } catch { return []; } });
   const [trips, setTrips] = useState(() => { try { return JSON.parse(localStorage.getItem('horizon-trips') || '[]'); } catch { return []; } });
   const [showTrips, setShowTrips] = useState(false);
+  const [showAccount, setShowAccount] = useState(false);
   useEffect(() => { try { localStorage.setItem('horizon-saved', JSON.stringify(saved)); } catch {} }, [saved]);
   useEffect(() => { try { localStorage.setItem('horizon-trips', JSON.stringify(trips)); } catch {} }, [trips]);
   const [mobileMenu, setMobileMenu] = useState(false);
@@ -53,7 +55,7 @@ function App() {
     <header className="topbar">
       <a className="wordmark" href="#" onClick={e=>{e.preventDefault();closeStay();}} aria-label="Horizon from VENUS"><span className="brand-mark">H</span><span className="brand-lockup"><span className="brand-name">horizon</span><span className="brand-signature">from VENUS</span></span></a>
       <nav className={mobileMenu?'main-nav open':'main-nav'}><a className={!selectedStay?'nav-active':''} href="#discover" onClick={()=>{closeStay();setMobileMenu(false);}}>Discover</a><a href="#collections" onClick={()=>setMobileMenu(false)}>Collections</a><a href="#about" onClick={()=>setMobileMenu(false)}>Our philosophy</a></nav>
-      <div className="header-actions"><button className="currency">USD <ChevronDown size={14}/></button><button className="sign-in" onClick={openTrips}>My trips ({trips.length})</button><button className="menu-toggle" onClick={()=>setMobileMenu(!mobileMenu)} aria-label="Toggle menu">{mobileMenu?<X/>:<Menu/>}</button></div>
+      <div className="header-actions"><button className="currency">USD <ChevronDown size={14}/></button><button className="sign-in" onClick={openTrips}>My trips ({trips.length})</button><button className="sign-in account-trigger" onClick={()=>setShowAccount(true)}>Account</button><button className="menu-toggle" onClick={()=>setMobileMenu(!mobileMenu)} aria-label="Toggle menu">{mobileMenu?<X/>:<Menu/>}</button></div>
     </header>
 
     {selectedStay ? <main className="property-page">
@@ -90,6 +92,7 @@ function App() {
     </main>}
     <footer><a className="wordmark footer-brand" href="#" onClick={e=>{e.preventDefault();closeStay();}} aria-label="Horizon from VENUS"><span className="brand-mark">H</span><span className="brand-lockup"><span className="brand-name">horizon</span><span className="brand-signature">from VENUS</span></span></a><span>Extraordinary stays, thoughtfully found.</span><div><a href="#about">About</a><a href="#stays">Explore</a><a href="mailto:hello@horizon.example">Contact</a></div><small>© 2027 Horizon from VENUS. Concept experience.</small></footer>
     {toast&&<div className="toast">{toast}</div>}
+    {showAccount&&<AccountModal onClose={()=>setShowAccount(false)}/> }
   </div>;
 }
 export default App;
