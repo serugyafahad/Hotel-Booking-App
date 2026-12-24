@@ -11,3 +11,87 @@
 @media(max-width:640px){.brand-signature{font-size:6px;letter-spacing:1.8px}}
 
 .filter-button{cursor:pointer;transition:background .2s,color .2s,border-color .2s}.filter-button.filter-active{background:var(--forest);border-color:var(--forest);color:#fff}
+
+
+/* Property discovery and demo booking journey */
+.stay-open{display:block;width:100%;padding:0;border:0;background:none;text-align:left;cursor:pointer}
+.stay-photo{position:relative}
+.stay-card{position:relative}
+.stay-card>.save-button{top:13px;right:13px;z-index:2}
+.stay-photo .save-button{display:none}
+.view-stay{position:absolute;right:13px;bottom:13px;display:flex;align-items:center;gap:8px;padding:9px 12px;background:#f7f6f1ed;color:var(--forest);font-size:9px;opacity:0;transform:translateY(5px);transition:.2s}
+.stay-card:hover .view-stay,.stay-open:focus-visible .view-stay{opacity:1;transform:none}
+.property-page{max-width:1180px;width:84%;margin:0 auto;padding:34px 0 100px;min-height:70vh}
+.back-link{display:inline-flex;align-items:center;gap:9px;border:0;background:none;padding:8px 0;color:#68766e;font-size:11px;cursor:pointer}
+.property-heading{display:flex;justify-content:space-between;align-items:flex-end;margin:30px 0 25px}
+.property-heading h1{font:400 clamp(38px,5vw,58px)/1.1 'Playfair Display',serif;letter-spacing:-1.5px;margin:13px 0}
+.property-heading p{display:flex;align-items:center;gap:7px;color:#78847c;font-size:11px;margin:0}
+.property-rating{display:inline-flex;align-items:center;gap:5px;color:#a68c69;margin-left:13px}
+.save-detail{display:flex;align-items:center;gap:8px;padding:11px 15px;border:1px solid #d3d8d0;background:transparent;color:var(--forest);font-size:10px;cursor:pointer}
+.save-detail.saved{color:#a16b5b}
+.property-gallery{display:grid;grid-template-columns:2fr 1fr;grid-template-rows:205px 205px;gap:9px;overflow:hidden}
+.property-gallery img{width:100%;height:100%;object-fit:cover}
+.property-gallery .gallery-main{grid-row:span 2}
+.property-layout{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(290px,.8fr);gap:65px;margin-top:54px;align-items:start}
+.property-about{display:flex;justify-content:space-between;gap:35px;align-items:flex-end;padding-bottom:38px;border-bottom:1px solid #e1e3dc}
+.property-about h2,.rooms-section h2,.guest-modal h2,.confirmation-panel h2{font:400 38px/1.15 'Playfair Display',serif;letter-spacing:-.8px;margin:17px 0 0}
+.property-about h2 em,.rooms-section h2 em,.guest-modal h2 em{color:#a68c69;font-weight:400}
+.property-about>p{max-width:390px;color:#748078;font-size:11px;line-height:2;margin:0}
+.amenities-section{padding:35px 0;border-bottom:1px solid #e1e3dc}
+.amenities-section h3{font:400 23px 'Playfair Display',serif;margin:0 0 22px}
+.amenity-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:17px}
+.amenity-grid>div{display:flex;align-items:center;gap:11px;font-size:10px;color:#5e6c63}
+.amenity-grid span{color:#a68c69;display:flex}
+.amenity-grid svg{width:16px;height:16px}
+.rooms-section{padding-top:37px}
+.rooms-section h2{margin:13px 0 22px}
+.room-list{display:grid;gap:11px}
+.room-option{width:100%;display:flex;align-items:center;gap:13px;text-align:left;padding:16px;border:1px solid #dfe2da;background:#fff;cursor:pointer;color:var(--ink)}
+.room-option.selected{border-color:#a68c69;box-shadow:0 0 0 1px #a68c69}
+.room-icon{width:40px;height:40px;display:grid;place-items:center;background:#f0f0e9;color:#a68c69;flex:none}
+.room-copy{display:flex;flex-direction:column;gap:5px;min-width:0;flex:1}
+.room-copy strong{font:400 16px 'Playfair Display',serif}
+.room-copy small,.room-price small{font-size:9px;color:#859088}
+.room-price{display:flex;flex-direction:column;align-items:flex-end;gap:4px;white-space:nowrap}
+.room-price strong{font-size:13px}
+.room-radio{width:21px;height:21px;border:1px solid #cbd2c8;border-radius:50%;display:grid;place-items:center;color:white;flex:none}
+.room-option.selected .room-radio{background:var(--forest);border-color:var(--forest)}
+.booking-card{position:sticky;top:22px;padding:25px;background:#fff;box-shadow:0 12px 38px #172d2b12;border:1px solid #eceee8}
+.booking-price{margin:14px 0 22px;color:#7d8981;font-size:11px}
+.booking-price strong{font-size:27px;color:var(--ink);font-weight:600}
+.booking-dates{display:grid;grid-template-columns:1fr 1fr;border:1px solid #dfe3dc}
+.booking-dates label,.booking-guests{display:flex;flex-direction:column;gap:8px;padding:12px;font-size:8px;letter-spacing:1px;color:#87928a;font-weight:700}
+.booking-dates label+label{border-left:1px solid #dfe3dc}
+.booking-dates input,.booking-guests select{width:100%;border:0;background:transparent;color:var(--ink);font-size:10px;outline:0;min-width:0}
+.booking-guests{border:1px solid #dfe3dc;border-top:0}
+.price-breakdown{padding:20px 0 15px;display:grid;gap:13px}
+.price-breakdown>div{display:flex;justify-content:space-between;gap:12px;font-size:10px;color:#7b8780}
+.price-breakdown strong{color:var(--ink);font-weight:500;white-space:nowrap}
+.price-breakdown .total-line{border-top:1px solid #e5e7e1;padding-top:15px;margin-top:3px;color:var(--ink);font-weight:700}
+.price-breakdown .total-line strong{font-size:16px}
+.primary-action{width:100%;min-height:49px;display:flex;align-items:center;justify-content:center;gap:12px;border:0;background:var(--forest);color:white;font-size:10px;cursor:pointer;transition:background .2s}
+.primary-action:hover{background:#294544}
+.booking-assurance{display:flex;justify-content:center;align-items:center;gap:7px;color:#78847c;font-size:9px;margin:17px 0 8px}
+.booking-assurance svg{color:#a68c69}
+.booking-footnote,.demo-note{font-size:9px;line-height:1.7;color:#929b94;text-align:center}
+.guest-overlay{position:fixed;inset:0;z-index:30;background:#142b2bd9;display:grid;place-items:center;padding:20px;overflow:auto}
+.guest-modal{position:relative;width:min(100%,570px);max-height:calc(100vh - 40px);overflow:auto;background:var(--paper);padding:42px}
+.modal-close{position:absolute;right:20px;top:20px;border:0;background:none;color:#627067;cursor:pointer}
+.guest-modal h2{font-size:36px;margin-top:14px}
+.guest-intro{font-size:11px;color:#7b8780;margin:10px 0 25px}
+.guest-fields{display:grid;grid-template-columns:1fr 1fr;gap:17px}
+.guest-fields label{display:flex;flex-direction:column;gap:8px;font-size:8px;letter-spacing:1px;color:#87928a;font-weight:700}
+.guest-fields input,.guest-fields textarea{border:1px solid #dce1d8;background:white;padding:12px;font-size:11px;color:var(--ink);outline-color:#a68c69}
+.guest-fields textarea{min-height:76px;resize:vertical}
+.guest-fields .full-field{grid-column:1/-1}
+.guest-total{display:flex;justify-content:space-between;border-top:1px solid #dfe3dc;padding:18px 0;margin-top:23px;font-size:11px}
+.guest-total strong{font-size:16px}
+.confirmation-panel{max-width:650px;margin:75px auto;padding:55px;text-align:center;background:#fff;border:1px solid #e5e8e0}
+.confirmation-icon{width:52px;height:52px;border-radius:50%;display:grid;place-items:center;margin:0 auto 25px;background:#e8eee7;color:#486c55}
+.confirmation-panel .eyebrow{justify-content:center}
+.confirmation-panel h2{font-size:43px;margin:20px 0 13px}
+.confirmation-panel>p{font-size:11px;color:#748078;line-height:1.8}
+.confirmation-reference{display:inline-block;padding:12px 18px;margin:15px 0;background:#f0f0e9;color:var(--forest);font-size:12px;letter-spacing:1px}
+.confirmation-panel .primary-action{max-width:260px;margin:25px auto 0}
+@media(max-width:900px){.property-page{width:90%}.property-layout{gap:28px;grid-template-columns:minmax(0,1.2fr) minmax(270px,.8fr)}.property-about{display:block}.property-about>p{margin-top:18px}.property-gallery{grid-template-rows:170px 170px}}
+@media(max-width:640px){.property-page{width:90%;padding-top:20px}.property-heading{align-items:flex-start;gap:15px}.property-heading h1{font-size:39px}.property-heading p{flex-wrap:wrap;line-height:1.8}.save-detail{padding:9px;font-size:0}.save-detail svg{width:18px;height:18px}.property-gallery{grid-template-columns:1fr 1fr;grid-template-rows:220px 115px}.property-gallery .gallery-main{grid-column:span 2;grid-row:auto}.property-layout{grid-template-columns:1fr;gap:35px;margin-top:35px}.booking-card{position:static;grid-row:1}.property-about h2,.rooms-section h2{font-size:33px}.amenity-grid{gap:14px 8px}.amenity-grid>div{font-size:9px}.room-option{gap:9px;padding:12px}.room-copy strong{font-size:14px}.room-copy small{font-size:8px}.room-price strong{font-size:11px}.guest-modal{padding:34px 22px}.guest-fields{grid-template-columns:1fr}.guest-fields .full-field{grid-column:auto}.confirmation-panel{padding:38px 20px;margin:40px auto}.confirmation-panel h2{font-size:35px}.view-stay{opacity:1;transform:none}}
