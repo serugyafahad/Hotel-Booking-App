@@ -61,8 +61,8 @@ function App() {
         guestSaved = JSON.parse(localStorage.getItem('horizon-saved') || '[]');
         guestTrips = JSON.parse(localStorage.getItem('horizon-trips') || '[]');
       } catch {}
-      const savedRows = [...new Set(guestSaved)].map(property_id => ({ user_id: user.id, property_id }));
-      const bookingRows = guestTrips.filter(item => item.reference && item.stayId && item.stayName && item.place && item.roomName && item.checkIn && item.checkOut && item.guestName && item.email && item.nights > 0).map(item => ({
+      const savedRows = [...new Set(Array.isArray(guestSaved) ? guestSaved : [])].map(property_id => ({ user_id: user.id, property_id }));
+      const bookingRows = (Array.isArray(guestTrips) ? guestTrips : []).filter(item => item.reference && item.stayId && item.stayName && item.place && item.roomName && item.checkIn && item.checkOut && item.guestName && item.email && item.nights > 0).map(item => ({
         user_id: user.id,
         reference: item.reference,
         property_id: item.stayId,
@@ -119,15 +119,15 @@ function App() {
           createdAt: item.created_at
         })));
       }
-      if (!profileResult.error && profileResult.data) {
-        const fullName = profileResult.data.full_name || user.user_metadata?.full_name || '';
+      if (!profileResult.error) {
+        const fullName = profileResult.data?.full_name || user.user_metadata?.full_name || '';
         const nameParts = fullName.trim().split(/\\s+/);
         setGuest(current => ({
           ...current,
           first: current.first || nameParts.shift() || '',
           last: current.last || nameParts.join(' '),
           email: current.email || user.email || '',
-          phone: current.phone || profileResult.data.phone || ''
+          phone: current.phone || profileResult.data?.phone || ''
         }));
       }
       setAccountDataLoading(false);
