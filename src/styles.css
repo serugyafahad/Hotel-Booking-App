@@ -171,9 +171,3 @@
 .account-profile .account-error,.account-profile .account-message{width:100%}
 .account-form button:disabled,.account-profile button:disabled{opacity:.6;cursor:wait}
 @media(max-width:600px){.account-profile-facts{grid-template-columns:1fr 1fr}.account-profile-form{gap:14px}}
-
-
-/* Persisted currency selector */
-.currency-select{appearance:none;border:0;background:transparent;color:#66716c;font-size:11px;padding:8px 4px;cursor:pointer;outline-offset:3px}
-.currency-select:focus-visible{outline:1px solid #a68c69}
-@media(max-width:640px){.currency-select{display:none}}
