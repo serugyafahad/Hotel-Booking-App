@@ -3,7 +3,7 @@ import { motion } from 'framer-motion';
 import { ArrowLeft, ArrowRight, CalendarDays, Check, Compass, Heart, MapPin, Menu, Search, SlidersHorizontal, Sparkles, Star, Users, X, Wifi, Coffee, Waves, Car, ShieldCheck, BedDouble, ExternalLink, UserRound } from 'lucide-react';
 import AccountModal from './components/AccountModal';
 import { supabase } from './lib/supabase';
-import { addDays, calculateStayPrice, createBookingReference, formatCurrency, formatStayDate, getBookingStatusLabel, getNightCount, toLocalISODate, validateStayDates } from './lib/booking';
+import { addDays, calculateStayPrice, convertCurrencyFromUSD, createBookingReference, formatCurrency, formatStayDate, getBookingStatusLabel, getNightCount, toLocalISODate, validateStayDates } from './lib/booking';
 
 const stays = [
   { id: 1, name: 'The Aster House', place: 'Amalfi Coast, Italy', price: 420, rating: '4.98', reviews: 128, tag: 'Exceptional design', image: 'photo-1533105079780-92b9be482077', description: 'A quiet hillside retreat above the Mediterranean, where sunlit terraces, thoughtful interiors and the rhythm of the coast shape every stay.', images: ['photo-1533105079780-92b9be482077','photo-1511818966892-d7d671e672a2','photo-1600607687939-ce8a6c25118c'], amenities: ['Sea-view terrace','Outdoor pool','Breakfast included','Complimentary Wi-Fi','Airport transfer'], rooms: [{name:'Classic sea-view room',detail:'King bed · 28 m² · Balcony',price:420},{name:'Terrace suite',detail:'King bed · 46 m² · Private terrace',price:560}] },
@@ -14,7 +14,7 @@ const stays = [
   { id: 6, name: 'Northlight Retreat', place: 'Reykjavík, Iceland', price: 390, rating: '4.97', reviews: 82, tag: 'Nature immersed', image: 'photo-1470770841072-f978cf4d019e', description: 'A design-led refuge for wide skies, dramatic landscapes and the restorative quiet of the Icelandic outdoors.', images: ['photo-1470770841072-f978cf4d019e','photo-1518837695005-2083093ee35b','photo-1600607687939-ce8a6c25118c'], amenities: ['Landscape views','Hot tub','Breakfast included','Complimentary Wi-Fi','Guided excursions'], rooms: [{name:'Northern light room',detail:'King bed · 29 m² · Mountain view',price:390},{name:'Panorama suite',detail:'King bed · 48 m² · Private hot tub',price:540}] }
 ];
 const imageUrl = (id, w=1000) => id?.startsWith('http') ? id : `https://images.unsplash.com/${id}?auto=format&fit=crop&w=${w}&q=85`;
-const money = (n, currency='USD', rates={USD:1}) => formatCurrency((Number(n)||0) * (rates[currency] || 1), currency);
+const money = (n, currency='USD', rates={USD:1}) => { const converted = convertCurrencyFromUSD(n, currency, rates); return formatCurrency(converted.amount, converted.currency); };
 
 function App() {
   const [destination, setDestination] = useState('');
