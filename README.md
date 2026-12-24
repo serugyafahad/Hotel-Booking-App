@@ -1,14 +1,14 @@
 # Horizon from VENUS — Hotel Discovery & Booking
 
-A premium, global hotel discovery and booking experience by VENUS. Horizon is an editorial hotel discovery product built around curated stays, considered design, clear information and a calm guest journey.
+A premium, global hotel discovery experience by VENUS. Horizon combines editorial discovery, thoughtful property storytelling and a calm guest journey.
 
-> **Current status:** interactive frontend prototype with Supabase authentication, guest profiles, saved stays and demo booking requests. Signed-in data is account-owned and synced through Supabase; signed-out guest data stays in the browser and is imported when the guest signs in. Live hotel inventory, real reservations, payment processing and live exchange-rate conversion are not connected.
+> **Current status:** interactive product preview with Supabase authentication, editable guest profiles, account-owned saved stays and demo booking requests. It includes cached daily indicative FX conversion and a consent-based early-access list. Properties, ratings, room rates and availability are sample content. Live hotel inventory, real reservations, payment processing and transactional email are not connected.
 
 ## Product direction
 
 **Discover extraordinary stays. Book with confidence. Travel beautifully.**
 
-Horizon is the hotel discovery and booking product from VENUS. It is intended for a global audience from day one, with a product identity of its own and the VENUS parent-brand signature.
+Horizon is the hotel discovery and booking product from VENUS. It has its own product identity with the VENUS parent-brand signature.
 
 ## Brand architecture
 
@@ -24,6 +24,7 @@ Horizon is the hotel discovery and booking product from VENUS. It is intended fo
 - Lucide icons
 - date-fns
 - Responsive CSS
+- Node.js built-in test runner
 
 ## Run locally
 
@@ -33,7 +34,7 @@ Horizon is the hotel discovery and booking product from VENUS. It is intended fo
    npm install
    ```
 
-2. Copy `.env.example` to `.env.local` and set `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` using the public client credentials from your Supabase project. Never expose a service-role or secret key in frontend code.
+2. Copy `.env.example` to `.env.local`. Set `VITE_SUPABASE_URL` and `VITE_SUPABASE_PUBLISHABLE_KEY` from your Supabase project. The app also accepts the older `VITE_SUPABASE_ANON_KEY` variable for existing local setups. Never expose a service-role or secret key in frontend code.
 
 3. Start the development server:
 
@@ -48,29 +49,38 @@ npm run build
 npm run preview
 ```
 
+Run the unit tests:
+
+```bash
+npm test
+```
+
 ## Current experience
 
-- Editorial landing page, destination search, curated collections and property cards
-- Date and guest selectors
-- Property detail pages, photo galleries, amenities and room selection
-- Demo booking request flow with guest details, estimated price breakdown and reference
-- My Trips history with demo-request cancellation
-- Saved stays collection with save/remove actions
-- Supabase registration, sign-in, email verification and password recovery
+- Editorial landing page with destination suggestions and responsive search
+- Curated collections, budget filter, sorting and clear-filter action
+- Dynamic check-in/check-out defaults, date validation and guest selection up to 20
+- Property detail pages with amenities, room selection and full-screen photo viewing
+- Transparent demo booking request with unique reference and guest details
+- Accurate night-count and subtotal calculations; no invented tax or fee percentages
+- My Trips with date formatting, explicit status labels and pending-request cancellation
+- Saved stays collection with account sync
+- Supabase registration, sign-in, email verification, password recovery and password update
 - Editable guest profile: name, phone number and preferred currency
-- Account-owned saved stays and booking requests, protected by row-level security
-- Guest browser saves and demo requests imported into the signed-in account on sign-in
-- Booking form prefilled from the guest's account profile
-- Responsive desktop and mobile layouts
+- Account-owned profile, saved-stay and demo-trip records protected by row-level security
+- Browser-only guest saves and demo requests imported into the signed-in account
+- Daily indicative currency conversion, including UGX, with local caching and visible provider attribution
+- Consent-based early-access sign-up stored in a private-by-default Supabase table
+- FAQ and explicit preview disclosures
 
 ## Product areas and next work
 
-1. **Discovery:** live destination search, richer collections and personalised recommendations.
-2. **Property:** live property data, reviews, policies, room inventory and availability.
-3. **Booking:** server-verified availability, itemised taxes, fees, deposits and cancellation terms.
-4. **Checkout:** payment provider integration, secure payment state and confirmed reservations.
-5. **Trips:** supplier-backed booking lifecycle, changes, cancellations and notifications.
-6. **Account:** profile preferences, localisation, security and account management.
+1. **Discovery:** connect a licensed hotel/property content provider and richer destination search.
+2. **Property:** verified property data, reviews, photos, room inventory, policies and availability.
+3. **Booking:** supplier-side availability checks, itemised taxes, fees, deposits and cancellation terms.
+4. **Checkout:** payment-provider integration, secure payment state, refunds and confirmed reservations.
+5. **Trips:** supplier-backed booking lifecycle, amendments, cancellations and transactional notifications.
+6. **Operations:** support tooling, early-access email delivery, abuse protection and analytics.
 
 ## Figma source
 
@@ -79,31 +89,36 @@ The intended design source is the team's Horizon / Hotel Booking Figma file. Fig
 ## Global product requirements
 
 - Localised language, currency, dates and number formats
-- Live foreign-exchange rates before displaying converted prices
+- Live FX source with caching and clear indicative-rate disclosure
 - Time-zone-aware check-in/check-out handling
-- Itemised taxes, fees, deposits and cancellation rules
+- Itemised taxes, fees, deposits and cancellation rules from the actual supplier
 - Accessible keyboard and screen-reader interactions
 - Secure hotel inventory, reservation and payment integrations
-- Clear distinction between estimated prices and confirmed booking totals
+- Clear distinction between estimates, requests and confirmed reservations
 
 ## Roadmap
 
 - [x] Establish React/Vite application and visual foundation
-- [x] Build responsive discovery landing page
-- [ ] Import Figma variables, components, styles and original assets
-- [x] Implement property detail, amenities, gallery and room selection prototype
+- [x] Build responsive editorial discovery landing page
+- [x] Add destination search, collections, budget filtering and sorting
+- [x] Implement property detail, gallery, amenities and room selection prototype
 - [x] Implement guest details and demo booking confirmation flow
 - [x] Add saved stays and My Trips guest experience
-- [x] Add Supabase authentication and editable guest profiles
+- [x] Add Supabase authentication, password recovery and editable guest profiles
 - [x] Link signed-in saved stays and demo trips to Supabase
-- [x] Import browser-only guest data into the signed-in account
-- [ ] Configure production email templates and redirect URLs
-- [ ] Connect live inventory, availability, reservations and payments
-- [ ] Add live FX conversion, automated tests and expanded accessibility checks
+- [x] Import browser-only guest data into signed-in accounts
+- [x] Add daily indicative FX conversion and cached currency preferences
+- [x] Add consent-based early-access capture
+- [x] Add unit tests and CI test/build steps
+- [ ] Import Figma variables, components, styles and original assets
+- [ ] Configure production email templates, redirects and transactional mail
+- [ ] Connect live property inventory, availability, reservations and payments
+- [ ] Add end-to-end browser tests, database RLS test suite and accessibility audit
+- [ ] Add operations dashboard, rate limiting and support workflows
 
-## Important prototype limitations
+## Important preview limitations
 
-The listed properties, room rates, ratings and availability are illustrative. A submitted request is a demo record, not a confirmed hotel reservation. No payment is collected. All displayed prices remain in USD until a live exchange-rate source is integrated.
+The listed properties, room rates, ratings and availability are illustrative. A submitted request is a demo record, not a confirmed hotel reservation. No payment is collected. Displayed FX conversions use a third-party daily reference rate and are not guaranteed transaction rates. The early-access list records consent and email addresses in Supabase, but an email delivery provider is not yet connected.
 
 ## License
 
