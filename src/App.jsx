@@ -121,7 +121,7 @@ function App() {
       }
       if (!profileResult.error) {
         const fullName = profileResult.data?.full_name || user.user_metadata?.full_name || '';
-        const nameParts = fullName.trim().split(/\\s+/);
+        const nameParts = fullName.trim().split(/\s+/);
         setGuest(current => ({
           ...current,
           first: current.first || nameParts.shift() || '',
