@@ -27,7 +27,7 @@ function App() {
 
   return <div className="app-shell">
     <header className="topbar">
-      <a className="wordmark" href="#"><span className="brand-mark">H</span><span>horizon</span></a>
+      <a className="wordmark" href="#" aria-label="Horizon from VENUS"><span className="brand-mark">H</span><span className="brand-lockup"><span className="brand-name">horizon</span><span className="brand-signature">from VENUS</span></span></a>
       <nav className={mobileMenu ? 'main-nav open' : 'main-nav'}>
         <a className="nav-active" href="#discover">Discover</a><a href="#collections">Collections</a><a href="#about">Our philosophy</a>
       </nav>
@@ -77,7 +77,7 @@ function App() {
 
       <section className="newsletter"><Sparkles size={19}/><div><h2>A little inspiration, now and then.</h2><p>Thoughtful destinations and remarkable stays, delivered occasionally.</p></div><form onSubmit={e=>{e.preventDefault();setToast('Thank you — you are on the list.');setTimeout(()=>setToast(''),2800)}}><input type="email" required placeholder="Your email address" aria-label="Email address"/><button type="submit">Join us <ArrowRight size={15}/></button></form></section>
     </main>
-    <footer><a className="wordmark footer-brand" href="#"><span className="brand-mark">H</span><span>horizon</span></a><span>Extraordinary stays, thoughtfully found.</span><div><a href="#about">About</a><a href="#stays">Explore</a><a href="mailto:hello@horizon.example">Contact</a></div><small>© 2027 Horizon Travel. Concept experience.</small></footer>
+    <footer><a className="wordmark footer-brand" href="#" aria-label="Horizon from VENUS"><span className="brand-mark">H</span><span className="brand-lockup"><span className="brand-name">horizon</span><span className="brand-signature">from VENUS</span></span></a><span>Extraordinary stays, thoughtfully found.</span><div><a href="#about">About</a><a href="#stays">Explore</a><a href="mailto:hello@horizon.example">Contact</a></div><small>© 2027 Horizon from VENUS. Concept experience.</small></footer>
     {toast && <div className="toast">{toast}</div>}
   </div>;
 }
