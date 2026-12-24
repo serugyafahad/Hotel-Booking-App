@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
-  addDays, calculateStayPrice, createBookingReference, formatCurrency,
+  addDays, calculateStayPrice, convertCurrencyFromUSD, createBookingReference, formatCurrency,
   formatStayDate, getBookingStatusLabel, getNightCount, toLocalISODate,
   validateStayDates
 } from './booking.js';
@@ -47,4 +47,9 @@ test('trip statuses have explicit labels', () => {
   assert.equal(getBookingStatusLabel('confirmed'), 'Confirmed');
   assert.equal(getBookingStatusLabel('cancelled'), 'Cancelled');
   assert.equal(getBookingStatusLabel('unexpected'), 'Status pending');
+});
+
+test('USD estimates convert only when a valid rate is available', () => {
+  assert.deepEqual(convertCurrencyFromUSD(100, 'UGX', { USD: 1, UGX: 3700 }), { amount: 370000, currency: 'UGX' });
+  assert.deepEqual(convertCurrencyFromUSD(100, 'EUR', { USD: 1 }), { amount: 100, currency: 'USD' });
 });
