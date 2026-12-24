@@ -2,7 +2,7 @@
 
 A premium, global hotel discovery and booking experience by VENUS. This repository starts with the responsive discovery experience and is structured to grow into a complete booking product.
 
- > **Current status:** interactive frontend prototype. Saved stays and demo trip requests persist in the current browser only. No live hotel inventory, reservations, or payment processing is connected. Supabase authentication is implemented but remains inactive until project credentials and provider settings are configured.
+ > **Current status:** interactive discovery and booking-flow prototype. Supabase authentication, account-owned saved stays and demo booking requests are connected for signed-in users. Signed-out demo data remains in the current browser. No live hotel inventory, room reservation or payment processing is connected.
 
 ## Product direction
 
@@ -40,10 +40,10 @@ npm run preview
 - Editorial hero and destination search
 - Date and guest selectors
 - Curated property cards and ratings
-- Save/unsave property interactions (persisted in the browser)
-- My Trips guest area with locally persisted demo reservation requests
+- Save/unsave property interactions (Supabase for signed-in users; browser storage for guests)
+- My Trips with account-synchronised demo requests for signed-in users and local guest history
 - Supabase-ready account registration, sign-in, email verification and password recovery UI
-- Authenticated sessions managed by Supabase when project environment variables are configured
+- Authenticated sessions and owner-scoped profile, saved-stay and booking data managed by Supabase
 - Demo request reference, stay dates, room and estimated total
 - Cancel a demo request and retain its history
 - Responsive mobile navigation
@@ -81,7 +81,7 @@ The intended design source is the team's Horizon / Hotel Booking Figma file. Fig
 - [x] Add guest-side saved stays and My Trips demo management
 - [x] Add Supabase-backed account registration, sign-in and password recovery integration
 - [ ] Configure Supabase project, email verification templates and redirect URLs
-- [ ] Link guest-side trip history to authenticated accounts and enable cross-device sync
+- [x] Link signed-in saved stays and demo trip history to Supabase for cross-device sync
 - [ ] Integrate inventory, payments, authentication and notifications
 - [ ] Add automated tests, accessibility checks and CI
 

@@ -12,9 +12,9 @@ The migration enables Row Level Security on every guest-owned table. Policies re
 
 ## Important prototype boundary
 
-The current website still stores demo trip requests and saved property IDs in browser local storage. Applying this schema does not automatically migrate or synchronise that browser data. The booking flow is still a demonstration: it does not check inventory, reserve a real room, or take payment.
+The current website stores signed-in users' saved property IDs and demo trip requests in these RLS-protected tables. Signed-out guest data remains in browser local storage and is not automatically merged into an account on sign-in. The booking flow is still a demonstration: it does not check inventory, reserve a real room, or take payment.
 
-The next application change will connect signed-in users to their profile and move saved stays and demo trip requests to these RLS-protected tables. Do not disable RLS and do not put a Supabase secret/service-role key in the browser.
+Signed-in saved stays and demo trip requests now use these tables. Booking cancellation updates only the booking status; the database grants authenticated clients column-level update permission for that field. Do not disable RLS and do not put a Supabase secret/service-role key in the browser.
 
 ## Required frontend environment
 

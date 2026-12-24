@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { motion } from 'framer-motion';
 import { ArrowLeft, ArrowRight, CalendarDays, Check, ChevronDown, Compass, Heart, MapPin, Menu, Search, SlidersHorizontal, Sparkles, Star, Users, X, Wifi, Coffee, Waves, Car, ShieldCheck, BedDouble } from 'lucide-react';
 import AccountModal from './components/AccountModal';
+import { supabase } from './lib/supabase';
 
 const stays = [
   { id: 1, name: 'The Aster House', place: 'Amalfi Coast, Italy', price: 420, rating: '4.98', reviews: 128, tag: 'Exceptional design', image: 'photo-1533105079780-92b9be482077', description: 'A quiet hillside retreat above the Mediterranean, where sunlit terraces, thoughtful interiors and the rhythm of the coast shape every stay.', images: ['photo-1533105079780-92b9be482077','photo-1511818966892-d7d671e672a2','photo-1600607687939-ce8a6c25118c'], amenities: ['Sea-view terrace','Outdoor pool','Breakfast included','Complimentary Wi-Fi','Airport transfer'], rooms: [{name:'Classic sea-view room',detail:'King bed · 28 m² · Balcony',price:420},{name:'Terrace suite',detail:'King bed · 46 m² · Private terrace',price:560}] },
@@ -21,10 +22,74 @@ function App() {
   const [guests, setGuests] = useState('2');
   const [saved, setSaved] = useState(() => { try { return JSON.parse(localStorage.getItem('horizon-saved') || '[]'); } catch { return []; } });
   const [trips, setTrips] = useState(() => { try { return JSON.parse(localStorage.getItem('horizon-trips') || '[]'); } catch { return []; } });
+  const [authUser, setAuthUser] = useState(null);
+  const [accountDataLoading, setAccountDataLoading] = useState(false);
   const [showTrips, setShowTrips] = useState(false);
   const [showAccount, setShowAccount] = useState(false);
-  useEffect(() => { try { localStorage.setItem('horizon-saved', JSON.stringify(saved)); } catch {} }, [saved]);
-  useEffect(() => { try { localStorage.setItem('horizon-trips', JSON.stringify(trips)); } catch {} }, [trips]);
+  useEffect(() => {
+    if (!authUser) {
+      try { localStorage.setItem('horizon-saved', JSON.stringify(saved)); } catch {}
+    }
+  }, [saved, authUser]);
+  useEffect(() => {
+    if (!authUser) {
+      try { localStorage.setItem('horizon-trips', JSON.stringify(trips)); } catch {}
+    }
+  }, [trips, authUser]);
+
+  useEffect(() => {
+    if (!supabase) return undefined;
+    let active = true;
+    const loadAccountData = async user => {
+      if (!user) {
+        setAuthUser(null);
+        try {
+          setSaved(JSON.parse(localStorage.getItem('horizon-saved') || '[]'));
+          setTrips(JSON.parse(localStorage.getItem('horizon-trips') || '[]'));
+        } catch {}
+        setAccountDataLoading(false);
+        return;
+      }
+      setAuthUser(user);
+      setAccountDataLoading(true);
+      const [savedResult, bookingsResult] = await Promise.all([
+        supabase.from('saved_stays').select('property_id').order('created_at', { ascending: false }),
+        supabase.from('bookings').select('*').order('created_at', { ascending: false })
+      ]);
+      if (!active) return;
+      if (savedResult.error || bookingsResult.error) {
+        notify('We could not refresh all of your account data. Please try again.');
+      } else {
+        setSaved((savedResult.data || []).map(item => item.property_id));
+        setTrips((bookingsResult.data || []).map(item => ({
+          id: item.id,
+          reference: item.reference,
+          stayId: item.property_id,
+          stayName: item.property_name,
+          place: item.destination,
+          image: item.property_image,
+          roomName: item.room_name,
+          checkIn: item.check_in,
+          checkOut: item.check_out,
+          guests: String(item.guests),
+          guestName: item.guest_name,
+          email: item.guest_email,
+          nights: item.nights,
+          total: Number(item.estimated_total),
+          status: item.status,
+          createdAt: item.created_at
+        })));
+      }
+      setAccountDataLoading(false);
+    };
+    supabase.auth.getSession().then(({ data, error }) => {
+      if (active && !error) loadAccountData(data.session?.user ?? null);
+    });
+    const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, session) => {
+      loadAccountData(session?.user ?? null);
+    });
+    return () => { active = false; subscription.unsubscribe(); };
+  }, []);
   const [mobileMenu, setMobileMenu] = useState(false);
   const [activeTab, setActiveTab] = useState('For you');
   const [budgetOnly, setBudgetOnly] = useState(false);
@@ -40,12 +105,87 @@ function App() {
     const matchesTab = activeTab === 'For you' || (activeTab === 'Coastal escapes' && /coast|bali|ocean/i.test(s.place+' '+s.tag)) || (activeTab === 'Design-led' && /design|cultural/i.test(s.tag)) || (activeTab === 'Under the radar' && /quiet|countryside|nature/i.test(s.tag));
     return matchesDestination && matchesTab && (!budgetOnly || s.price < 350);
   }), [destination, activeTab, budgetOnly]);
-  const toggleSaved = id => setSaved(v => v.includes(id) ? v.filter(x => x !== id) : [...v,id]);
+  const toggleSaved = async id => {
+    const wasSaved = saved.includes(id);
+    setSaved(current => wasSaved ? current.filter(value => value !== id) : [...current, id]);
+    if (!authUser || !supabase) return;
+    const result = wasSaved
+      ? await supabase.from('saved_stays').delete().eq('property_id', id)
+      : await supabase.from('saved_stays').insert({ user_id: authUser.id, property_id: id });
+    if (result.error) {
+      setSaved(current => wasSaved ? [...current, id] : current.filter(value => value !== id));
+      notify('Your saved stays could not be updated. Please try again.');
+    }
+  };
   const notify = message => { setToast(message); window.setTimeout(() => setToast(''),2800); };
   const openStay = stay => { setShowTrips(false); setSelectedStay(stay); setSelectedRoom(0); setBookingStep('stay'); setConfirmed(false); window.scrollTo({top:0,behavior:'smooth'}); };
   const closeStay = () => { setSelectedStay(null); setShowTrips(false); setBookingStep('stay'); setConfirmed(false); };
   const openTrips = () => { setSelectedStay(null); setShowTrips(true); setMobileMenu(false); window.scrollTo({top:0,behavior:'smooth'}); };
-  const cancelDemoTrip = id => setTrips(items => items.map(item => item.id === id ? {...item,status:'cancelled'} : item));
+  const cancelDemoTrip = async id => {
+    if (authUser && supabase) {
+      const { error } = await supabase.from('bookings').update({ status: 'cancelled' }).eq('id', id);
+      if (error) {
+        notify('We could not cancel this request. Please try again.');
+        return;
+      }
+    }
+    setTrips(items => items.map(item => item.id === id ? {...item,status:'cancelled'} : item));
+  };
+
+  const createDemoTrip = async () => {
+    const reference = 'HZN-' + String(selectedStay.id).padStart(2, '0') + '-' + String(Date.now()).slice(-6);
+    const trip = {
+      id: Date.now() + '-' + selectedStay.id,
+      reference,
+      stayId: selectedStay.id,
+      stayName: selectedStay.name,
+      place: selectedStay.place,
+      image: selectedStay.image,
+      roomName: room.name,
+      checkIn: dates,
+      checkOut,
+      guests,
+      guestName: guest.first + ' ' + guest.last,
+      email: guest.email,
+      nights,
+      total,
+      status: 'request_received',
+      createdAt: new Date().toISOString()
+    };
+    if (authUser && supabase) {
+      const { data, error } = await supabase.from('bookings').insert({
+        user_id: authUser.id,
+        reference,
+        property_id: selectedStay.id,
+        property_name: selectedStay.name,
+        destination: selectedStay.place,
+        property_image: imageUrl(selectedStay.image, 900),
+        room_name: room.name,
+        check_in: dates,
+        check_out: checkOut,
+        guests: Number(guests),
+        guest_name: trip.guestName,
+        guest_email: guest.email,
+        guest_phone: guest.phone || null,
+        special_requests: guest.requests || null,
+        nights,
+        estimated_total: total,
+        currency: 'USD',
+        status: 'request_received',
+        is_demo: true
+      }).select('id,created_at').single();
+      if (error) {
+        notify('Your demo request could not be saved. Please try again.');
+        return;
+      }
+      trip.id = data.id;
+      trip.createdAt = data.created_at;
+    }
+    setTrips(items => [trip, ...items]);
+    setConfirmed(true);
+    setBookingStep('stay');
+    window.scrollTo({top:0,behavior:'smooth'});
+  };
   const room = selectedStay?.rooms[selectedRoom];
   const subtotal = room ? room.price*nights : 0;
   const taxes = Math.round(subtotal*.12);
@@ -70,7 +210,7 @@ function App() {
         </div>
         <aside className="booking-card"><div className="eyebrow"><span/> YOUR STAY</div><div className="booking-price"><strong>{money(room.price)}</strong><span> / night</span></div><div className="booking-dates"><label>CHECK-IN<input type="date" value={dates} min="2026-12-25" onChange={e=>setDates(e.target.value)}/></label><label>CHECK-OUT<input type="date" value={checkOut} min={dates} onChange={e=>setCheckOut(e.target.value)}/></label></div><label className="booking-guests">GUESTS<select value={guests} onChange={e=>setGuests(e.target.value)}><option value="1">1 guest</option><option value="2">2 guests</option><option value="3">3 guests</option><option value="4">4 guests</option></select></label><div className="price-breakdown"><div><span>{money(room.price)} × {nights} nights</span><strong>{money(subtotal)}</strong></div><div><span>Estimated taxes & fees (12%)</span><strong>{money(taxes)}</strong></div><div className="total-line"><span>Estimated total</span><strong>{money(total)}</strong></div></div><button className="primary-action" onClick={()=>setBookingStep('guest')}>Continue to guest details <ArrowRight size={16}/></button><p className="booking-assurance"><ShieldCheck size={15}/> No payment required in this demo</p><p className="booking-footnote">Prices are illustrative. Availability and final charges are not yet connected to a live provider.</p></aside>
       </div>}
-      {bookingStep==='guest' && <div className="guest-overlay"><section className="guest-modal"><button className="modal-close" onClick={()=>setBookingStep('stay')} aria-label="Close"><X/></button><div className="eyebrow"><span/> ALMOST THERE</div><h2>Your details, <em>please.</em></h2><p className="guest-intro">We'll use these details for your reservation request.</p><form onSubmit={e=>{e.preventDefault();if(guest.first&&guest.last&&guest.email){const id=Date.now()+'-'+selectedStay.id;setTrips(items=>[{id,reference:'HZN-'+String(selectedStay.id).padStart(2,'0')+'-'+String(Date.now()).slice(-6),stayId:selectedStay.id,stayName:selectedStay.name,place:selectedStay.place,image:selectedStay.image,roomName:room.name,checkIn:dates,checkOut,guests,guestName:guest.first+' '+guest.last,email:guest.email,nights,total,status:'request_received',createdAt:new Date().toISOString()},...items]);setConfirmed(true);setBookingStep('stay');window.scrollTo({top:0,behavior:'smooth'});}}}><div className="guest-fields"><label>FIRST NAME<input required value={guest.first} onChange={e=>setGuest({...guest,first:e.target.value})} placeholder="First name"/></label><label>LAST NAME<input required value={guest.last} onChange={e=>setGuest({...guest,last:e.target.value})} placeholder="Last name"/></label><label>EMAIL ADDRESS<input required type="email" value={guest.email} onChange={e=>setGuest({...guest,email:e.target.value})} placeholder="you@example.com"/></label><label>PHONE (OPTIONAL)<input value={guest.phone} onChange={e=>setGuest({...guest,phone:e.target.value})} placeholder="+256"/></label><label className="full-field">SPECIAL REQUESTS (OPTIONAL)<textarea value={guest.requests} onChange={e=>setGuest({...guest,requests:e.target.value})} placeholder="Anything you'd like the property to know?"/></label></div><div className="guest-total"><span>Estimated total · {nights} nights</span><strong>{money(total)}</strong></div><button className="primary-action" type="submit">Submit demo request <ArrowRight size={16}/></button><p className="demo-note">Demo only — this does not create a real reservation or charge.</p></form></section></div>}
+      {bookingStep==='guest' && <div className="guest-overlay"><section className="guest-modal"><button className="modal-close" onClick={()=>setBookingStep('stay')} aria-label="Close"><X/></button><div className="eyebrow"><span/> ALMOST THERE</div><h2>Your details, <em>please.</em></h2><p className="guest-intro">We'll use these details for your reservation request.</p><form onSubmit={async e=>{e.preventDefault();if(guest.first&&guest.last&&guest.email) await createDemoTrip();}}><div className="guest-fields"><label>FIRST NAME<input required value={guest.first} onChange={e=>setGuest({...guest,first:e.target.value})} placeholder="First name"/></label><label>LAST NAME<input required value={guest.last} onChange={e=>setGuest({...guest,last:e.target.value})} placeholder="Last name"/></label><label>EMAIL ADDRESS<input required type="email" value={guest.email} onChange={e=>setGuest({...guest,email:e.target.value})} placeholder="you@example.com"/></label><label>PHONE (OPTIONAL)<input value={guest.phone} onChange={e=>setGuest({...guest,phone:e.target.value})} placeholder="+256"/></label><label className="full-field">SPECIAL REQUESTS (OPTIONAL)<textarea value={guest.requests} onChange={e=>setGuest({...guest,requests:e.target.value})} placeholder="Anything you'd like the property to know?"/></label></div><div className="guest-total"><span>Estimated total · {nights} nights</span><strong>{money(total)}</strong></div><button className="primary-action" type="submit">Submit demo request <ArrowRight size={16}/></button><p className="demo-note">Demo only — this does not create a real reservation or charge.</p></form></section></div>}
     </main> : showTrips ? <main className="trips-page">
       <button className="back-link" onClick={()=>setShowTrips(false)}><ArrowLeft size={16}/> Back to discovery</button>
       <div className="eyebrow"><span/> YOUR HORIZON</div><h1>Journeys, <em>kept close.</em></h1>
