@@ -51,6 +51,50 @@ function App() {
   }, [trips, authUser]);
 
   useEffect(() => {
+    let active = true;
+    let cached = null;
+    try {
+      cached = JSON.parse(localStorage.getItem('horizon-fx-rates') || 'null');
+      if (cached?.rates && cached.rates.USD === 1) {
+        setExchangeRates(cached.rates);
+        setRatesReady(true);
+      }
+    } catch {}
+    const refreshRates = async () => {
+      try {
+        const response = await fetch('https://open.er-api.com/v6/latest/USD', { headers: { Accept: 'application/json' } });
+        if (!response.ok) throw new Error('Exchange-rate service unavailable');
+        const payload = await response.json();
+        if (payload.result !== 'success' || !payload.rates?.UGX) throw new Error('Exchange-rate response was incomplete');
+        if (!active) return;
+        setExchangeRates(payload.rates);
+        setRatesReady(true);
+        try {
+          localStorage.setItem('horizon-fx-rates', JSON.stringify({ rates: payload.rates, expiresAt: (payload.time_next_update_unix || 0) * 1000 }));
+        } catch {}
+      } catch {
+        if (active) {
+          setExchangeRates(cached?.rates || { USD: 1 });
+          setRatesReady(true);
+        }
+      }
+    };
+    if (!(cached?.rates && Number(cached.expiresAt) > Date.now())) refreshRates();
+    return () => { active = false; };
+  }, []);
+
+  useEffect(() => {
+    try { localStorage.setItem('horizon-currency', currency); } catch {}
+  }, [currency]);
+
+  useEffect(() => {
+    if (!lightboxImage) return undefined;
+    const closeOnEscape = event => { if (event.key === 'Escape') setLightboxImage(null); };
+    window.addEventListener('keydown', closeOnEscape);
+    return () => window.removeEventListener('keydown', closeOnEscape);
+  }, [lightboxImage]);
+
+  useEffect(() => {
     if (!supabase) return undefined;
     let active = true;
     const loadAccountData = async user => {
@@ -133,6 +177,8 @@ function App() {
         })));
       }
       if (!profileResult.error) {
+        const savedCurrency = profileResult.data?.preferred_currency;
+        if (savedCurrency) setCurrency(savedCurrency);
         const fullName = profileResult.data?.full_name || user.user_metadata?.full_name || '';
         const nameParts = fullName.trim().split(/\s+/);
         const firstName = nameParts[0] || '';
@@ -205,6 +251,7 @@ function App() {
     const invalidDates = validateStayDates(dates, checkOut, today);
     if (invalidDates) { notify(invalidDates); return; }
     if (bookingSubmitting) return;
+    if (!guest.first.trim() || !guest.last.trim() || !guest.email.trim()) { notify('Enter your first name, last name and email address.'); return; }
     setBookingSubmitting(true);
     try {
     const reference = createBookingReference(selectedStay.id);
@@ -219,8 +266,10 @@ function App() {
       checkIn: dates,
       checkOut,
       guests,
-      guestName: guest.first + ' ' + guest.last,
-      email: guest.email,
+      guestName: guest.first.trim() + ' ' + guest.last.trim(),
+      email: guest.email.trim(),
+      phone: guest.phone.trim(),
+      specialRequests: guest.requests.trim(),
       nights,
       total,
       status: 'request_received',
@@ -239,7 +288,7 @@ function App() {
         check_out: checkOut,
         guests: Number(guests),
         guest_name: trip.guestName,
-        guest_email: guest.email,
+        guest_email: guest.email.trim(),
         guest_phone: guest.phone || null,
         special_requests: guest.requests || null,
         nights,
@@ -260,6 +309,8 @@ function App() {
     setConfirmed(true);
     setBookingStep('stay');
     window.scrollTo({top:0,behavior:'smooth'});
+    } catch (error) {
+      notify(error?.message || 'We could not save your request. Please try again.');
     } finally { setBookingSubmitting(false); }
   };
   const room = selectedStay?.rooms[selectedRoom];
@@ -275,12 +326,12 @@ function App() {
     {selectedStay ? <main className="property-page">
       <button className="back-link" onClick={closeStay}><ArrowLeft size={16}/> Back to discovery</button>
       <div className="property-heading"><div><div className="eyebrow"><span/> {selectedStay.tag.toUpperCase()}</div><h1>{selectedStay.name}</h1><p><MapPin size={15}/>{selectedStay.place} <span className="property-rating"><Star size={14} fill="currentColor"/> {selectedStay.rating} · preview score</span></p></div><button className={saved.includes(selectedStay.id)?'save-detail saved':'save-detail'} onClick={()=>toggleSaved(selectedStay.id)}><Heart size={17} fill={saved.includes(selectedStay.id)?'currentColor':'none'}/> {saved.includes(selectedStay.id)?'Saved':'Save stay'}</button></div>
-      <div className="property-gallery"><img className="gallery-main" src={imageUrl(selectedStay.images[0],1400)} alt={selectedStay.name}/><img src={imageUrl(selectedStay.images[1],900)} alt="Property interior"/><img src={imageUrl(selectedStay.images[2],900)} alt="Property details"/></div>
+      <div className="property-gallery"><button className="gallery-image gallery-main" onClick={()=>setLightboxImage({src:imageUrl(selectedStay.images[0],1800),alt:selectedStay.name})} aria-label="Expand main property photo"><img src={imageUrl(selectedStay.images[0],1400)} alt={selectedStay.name}/></button><button className="gallery-image" onClick={()=>setLightboxImage({src:imageUrl(selectedStay.images[1],1600),alt:"Property interior"})} aria-label="Expand interior photo"><img src={imageUrl(selectedStay.images[1],900)} alt="Property interior"/></button><button className="gallery-image" onClick={()=>setLightboxImage({src:imageUrl(selectedStay.images[2],1600),alt:"Property details"})} aria-label="Expand property detail photo"><img src={imageUrl(selectedStay.images[2],900)} alt="Property details"/></button></div>
       {confirmed ? <section className="confirmation-panel"><div className="confirmation-icon"><Check size={26}/></div><div className="eyebrow"><span/> REQUEST RECEIVED</div><h2>Your journey starts here.</h2><p>Thank you, {guest.first}. Your demo reservation request for {selectedStay.name} has been recorded in this preview.</p><div className="confirmation-reference">{confirmedReference}</div><p className="demo-note">This is a demonstration only. No room has been reserved and no payment has been taken.</p><button className="primary-action" onClick={closeStay}>Return to discovery <ArrowRight size={16}/></button></section> : <div className="property-layout">
         <div className="property-main-column">
           <section className="property-about"><div><div className="eyebrow"><span/> THE STAY</div><h2>A place to <em>settle in.</em></h2></div><p>{selectedStay.description}</p></section>
           <section className="amenities-section"><h3>Thoughtful details</h3><div className="amenity-grid">{selectedStay.amenities.map((a,i)=><div key={a}><span>{[<Waves/>,<Coffee/>,<ShieldCheck/>,<Wifi/>,<Car/>,<Sparkles/>][i%6]}</span>{a}</div>)}</div></section>
-          <section className="rooms-section"><div className="eyebrow"><span/> MAKE IT YOURS</div><h2>Choose your <em>room.</em></h2><div className="room-list">{selectedStay.rooms.map((r,i)=><button key={r.name} className={selectedRoom===i?'room-option selected':'room-option'} onClick={()=>setSelectedRoom(i)}><span className="room-icon"><BedDouble size={21}/></span><span className="room-copy"><strong>{r.name}</strong><small>{r.detail}</small><small>Cancellation terms must be confirmed with a live property provider.</small></span><span className="room-price"><strong>{money(r.price)}</strong><small>per night</small></span><span className="room-radio">{selectedRoom===i?<Check size={15}/>:null}</span></button>)}</div></section>
+          <section className="rooms-section"><div className="eyebrow"><span/> MAKE IT YOURS</div><h2>Choose your <em>room.</em></h2><div className="room-list">{selectedStay.rooms.map((r,i)=><button key={r.name} className={selectedRoom===i?'room-option selected':'room-option'} onClick={()=>setSelectedRoom(i)}><span className="room-icon"><BedDouble size={21}/></span><span className="room-copy"><strong>{r.name}</strong><small>{r.detail}</small><small>Cancellation terms must be confirmed with a live property provider.</small></span><span className="room-price"><strong>{money(r.price,displayCurrency,exchangeRates)}</strong><small>per night</small></span><span className="room-radio">{selectedRoom===i?<Check size={15}/>:null}</span></button>)}</div></section>
         </div>
         <aside className="booking-card"><div className="eyebrow"><span/> YOUR STAY</div><div className="booking-price"><strong>{money(room.price,displayCurrency,exchangeRates)}</strong><span> / night</span></div><div className="booking-dates"><label>CHECK-IN<input type="date" value={dates} min={today} onChange={e=>{setDates(e.target.value);if(checkOut<=e.target.value)setCheckOut(addDays(e.target.value,1));}}/></label><label>CHECK-OUT<input type="date" value={checkOut} min={addDays(dates,1)} onChange={e=>setCheckOut(e.target.value)}/></label></div><label className="booking-guests">GUESTS<select value={guests} onChange={e=>setGuests(e.target.value)}><option value="1">1 guest</option><option value="2">2 guests</option><option value="3">3 guests</option><option value="4">4 guests</option></select></label><div className="price-breakdown"><div><span>{money(room.price,displayCurrency,exchangeRates)} × {nights} nights</span><strong>{money(subtotal,displayCurrency,exchangeRates)}</strong></div><div className="total-line"><span>Estimated stay subtotal</span><strong>{money(total,displayCurrency,exchangeRates)}</strong></div><p className="price-disclaimer">Taxes, property fees and availability are not verified in this preview.</p></div><button className="primary-action" disabled={Boolean(dateError)||!room} onClick={()=>dateError?notify(dateError):setBookingStep('guest')}>Continue to guest details <ArrowRight size={16}/></button><p className="booking-assurance"><ShieldCheck size={15}/> No payment required in this preview</p><p className="booking-footnote">Prices are illustrative. Availability and final charges are not yet connected to a live provider.</p></aside>
       </div>}
@@ -297,21 +348,22 @@ function App() {
       {accountDataLoading ? <div className="trips-empty"><Compass size={30}/><h2>Gathering your journeys.</h2><p>Syncing your saved travel details securely.</p></div> : trips.length===0 ? <div className="trips-empty"><Compass size={30}/><h2>Your next journey starts here.</h2><p>When you submit a demo reservation request, its details will appear here.</p><button className="primary-action" onClick={()=>setShowTrips(false)}>Explore stays <ArrowRight size={16}/></button></div> :
       <div className="trip-list">{trips.map(trip=><article className="trip-card" key={trip.id}>
         <div className="trip-card-image" style={{backgroundImage:'url('+imageUrl(trip.image,900)+')'}}/>
-        <div className="trip-card-content"><div className="trip-card-top"><span className="eyebrow"><span/> DEMO RESERVATION</span><span className={'trip-status '+trip.status}>{trip.status==='cancelled'?'Cancelled':'Request received'}</span></div>
+        <div className="trip-card-content"><div className="trip-card-top"><span className="eyebrow"><span/> DEMO RESERVATION</span><span className={'trip-status '+trip.status}>{getBookingStatusLabel(trip.status)}</span></div>
         <h2>{trip.stayName}</h2><p className="trip-location"><MapPin size={14}/>{trip.place}</p>
-        <div className="trip-details"><span><small>CHECK-IN</small>{trip.checkIn}</span><span><small>CHECK-OUT</small>{trip.checkOut}</span><span><small>GUESTS</small>{trip.guests}</span><span><small>ROOM</small>{trip.roomName}</span></div>
+        <div className="trip-details"><span><small>CHECK-IN</small>{formatStayDate(trip.checkIn)}</span><span><small>CHECK-OUT</small>{formatStayDate(trip.checkOut)}</span><span><small>GUESTS</small>{trip.guests}</span><span><small>ROOM</small>{trip.roomName}</span></div>
         <div className="trip-card-bottom"><div><small>DEMO REFERENCE</small><strong>{trip.reference}</strong></div><div className="trip-total"><small>ESTIMATED TOTAL</small><strong>{money(trip.total,displayCurrency,exchangeRates)}</strong></div></div>
-        {trip.status!=='cancelled'&&<button className="trip-cancel" onClick={()=>cancelDemoTrip(trip.id)}>Cancel demo request</button>}</div></article>)}</div>}</main> : <main>
+        {trip.status==='request_received'&&<button className="trip-cancel" onClick={()=>cancelDemoTrip(trip.id)}>Cancel demo request</button>}</div></article>)}</div>}</main> : <main>
       <section className="hero" id="discover"><div className="hero-image"/><div className="hero-shade"/><div className="hero-content"><div className="preview-note"><span/> PREVIEW EXPERIENCE · SAMPLE STAYS & RATES</div><div className="eyebrow light"><span/> THE ART OF GETTING AWAY</div><h1>Some places<br/>stay with you<span>.</span></h1><p>Thoughtfully chosen stays for the journeys<br className="desktop-break"/> that become part of your story.</p><a className="hero-link" href="#stays">Find your somewhere <ArrowRight size={17}/></a></div><div className="hero-note"><span>01 / 04</span><i/> A slower kind of travel</div></section>
       <section className="search-wrap" aria-label="Find a stay"><div className="search-panel"><label className="search-field destination-field"><span className="field-icon"><MapPin size={18}/></span><span className="field-copy"><small>WHERE TO?</small><input list="horizon-destinations" value={destination} onChange={e=>setDestination(e.target.value)} placeholder="Explore destinations"/><datalist id="horizon-destinations">{stays.map(stay=><option key={stay.id} value={stay.place}/>)}</datalist></span></label><label className="search-field"><span className="field-icon"><CalendarDays size={18}/></span><span className="field-copy"><small>CHECK-IN</small><input type="date" value={dates} min={today} onChange={e=>{setDates(e.target.value);if(checkOut<=e.target.value)setCheckOut(addDays(e.target.value,1));}} aria-label="Check-in date"/></span></label><label className="search-field"><span className="field-icon"><CalendarDays size={18}/></span><span className="field-copy"><small>CHECK-OUT</small><input type="date" value={checkOut} min={addDays(dates,1)} onChange={e=>setCheckOut(e.target.value)} aria-label="Check-out date"/></span></label><label className="search-field guest-search"><span className="field-icon"><Users size={18}/></span><span className="field-copy"><small>WHO</small><select value={guests} onChange={e=>setGuests(e.target.value)} aria-label="Guests"><option value="1">1 guest</option><option value="2">2 guests</option><option value="3">3 guests</option><option value="4">4 guests</option></select></span></label><button className="search-button" onClick={()=>{if(dateError){notify(dateError);return;}document.getElementById('stays')?.scrollIntoView({behavior:'smooth'});}}><Search size={18}/><span>Search stays</span></button></div></section>
       <section className="intro-section" id="collections"><div><div className="eyebrow"><span/> A WORLD OF POSSIBILITY</div><h2>Go beyond the<br/><em>usual getaway.</em></h2></div><div className="intro-aside"><p>From tucked-away hideaways to architectural icons, discover places with a point of view — and people who make you feel at home.</p><a href="#stays">Explore our world <ArrowRight size={16}/></a></div></section>
-      <section className="stays-section" id="stays"><div className="section-heading"><div><div className="eyebrow"><span/> THE HORIZON EDIT</div><h2>Stays worth <em>the journey.</em></h2></div><a className="view-all" href="#stays">View all stays <ArrowRight size={16}/></a></div><div className="stay-toolbar"><div className="tabs">{['For you','Coastal escapes','Design-led','Under the radar'].map(t=><button key={t} className={activeTab===t?'tab active':'tab'} onClick={()=>setActiveTab(t)}>{t}</button>)}</div><button className={budgetOnly?'filter-button filter-active':'filter-button'} onClick={()=>setBudgetOnly(v=>!v)} aria-pressed={budgetOnly}><SlidersHorizontal size={15}/>{budgetOnly?'Under $350 · On':'Under $350'}</button></div><div className="stay-grid"><div className="stay-sort"><label htmlFor="stay-sort-select">SORT</label><select id="stay-sort-select" value={sortOrder} onChange={e=>setSortOrder(e.target.value)}><option value="recommended">Recommended</option><option value="price-low">Price: low to high</option><option value="price-high">Price: high to low</option><option value="rating">Preview score</option></select></div>{filtered.map((stay,i)=><motion.article className="stay-card" key={stay.id} initial={{opacity:0,y:18}} whileInView={{opacity:1,y:0}} viewport={{once:true}} transition={{duration:.45,delay:i*.06}}><button className="stay-open" onClick={()=>openStay(stay)} aria-label={`View ${stay.name}`}><div className="stay-photo"><img src={imageUrl(stay.image)} alt={stay.name}/><span className="stay-tag">{stay.tag}</span><span className="view-stay">View stay <ArrowRight size={14}/></span></div></button><button className={saved.includes(stay.id)?'save-button saved':'save-button'} onClick={()=>toggleSaved(stay.id)} aria-label={saved.includes(stay.id)?'Remove from saved':'Save stay'}><Heart size={18} fill={saved.includes(stay.id)?'currentColor':'none'}/></button><div className="stay-meta"><div><h3>{stay.name}</h3><p><MapPin size={13}/>{stay.place}</p></div><div className="rating"><Star size={13} fill="currentColor"/>{stay.rating} <span>({stay.reviews})</span></div></div><div className="stay-price"><strong>{money(stay.price,displayCurrency,exchangeRates)}</strong> <span>/ night · before taxes</span></div></motion.article>)}</div>{filtered.length===0&&<div className="empty-state"><Compass size={26}/><h3>No stays found just yet</h3><p>Try another destination or explore all of our curated stays.</p><button onClick={()=>setDestination('')}>Clear search</button></div>}<div className="center-cta"><button onClick={()=>notify('More curated stays are coming soon.')}>Discover more stays <ArrowRight size={16}/></button></div></section>
+      <section className="stays-section" id="stays"><div className="section-heading"><div><div className="eyebrow"><span/> THE HORIZON EDIT</div><h2>Stays worth <em>the journey.</em></h2></div><a className="view-all" href="#stays">View all stays <ArrowRight size={16}/></a></div><div className="stay-toolbar"><div className="tabs">{['For you','Coastal escapes','Design-led','Under the radar'].map(t=><button key={t} className={activeTab===t?'tab active':'tab'} onClick={()=>setActiveTab(t)}>{t}</button>)}</div><button className={budgetOnly?'filter-button filter-active':'filter-button'} onClick={()=>setBudgetOnly(v=>!v)} aria-pressed={budgetOnly}><SlidersHorizontal size={15}/>{budgetOnly?'Under $350 USD · On':'Under $350 USD'}</button></div><div className="stay-sort"><label htmlFor="stay-sort-select">SORT</label><select id="stay-sort-select" value={sortOrder} onChange={e=>setSortOrder(e.target.value)}><option value="recommended">Recommended</option><option value="price-low">Price: low to high</option><option value="price-high">Price: high to low</option><option value="rating">Preview score</option></select></div><div className="stay-grid">{filtered.map((stay,i)=><motion.article className="stay-card" key={stay.id} initial={{opacity:0,y:18}} whileInView={{opacity:1,y:0}} viewport={{once:true}} transition={{duration:.45,delay:i*.06}}><button className="stay-open" onClick={()=>openStay(stay)} aria-label={`View ${stay.name}`}><div className="stay-photo"><img src={imageUrl(stay.image)} alt={stay.name}/><span className="stay-tag">{stay.tag}</span><span className="view-stay">View stay <ArrowRight size={14}/></span></div></button><button className={saved.includes(stay.id)?'save-button saved':'save-button'} onClick={()=>toggleSaved(stay.id)} aria-label={saved.includes(stay.id)?'Remove from saved':'Save stay'}><Heart size={18} fill={saved.includes(stay.id)?'currentColor':'none'}/></button><div className="stay-meta"><div><h3>{stay.name}</h3><p><MapPin size={13}/>{stay.place}</p></div><div className="rating"><Star size={13} fill="currentColor"/>{stay.rating} <span>preview</span></div></div><div className="stay-price"><strong>{money(stay.price,displayCurrency,exchangeRates)}</strong> <span>/ night · indicative</span></div></motion.article>)}</div>{filtered.length===0&&<div className="empty-state"><Compass size={26}/><h3>No stays found just yet</h3><p>Try another destination or explore all of our curated stays.</p><button onClick={()=>setDestination('')}>Clear search</button></div>}<div className="center-cta"><button onClick={()=>{setDestination('');setActiveTab('For you');setBudgetOnly(false);setSortOrder('recommended');}}>Reset discovery filters <ArrowRight size={16}/></button></div></section>
       <section className="manifesto" id="about"><div className="manifesto-image"><img src={imageUrl('photo-1449158743715-0a90ebb6d2d8',1200)} alt="Quiet architectural retreat surrounded by nature"/></div><div className="manifesto-copy"><div className="eyebrow light"><span/> A DIFFERENT WAY TO TRAVEL</div><h2>Not more places.<br/><em>More meaning.</em></h2><p>We believe the right place can change the way you see the world. So we look beyond the obvious, seeking out considered design, genuine hospitality and a sense of place you can feel.</p><a href="#stays">The Horizon approach <ArrowRight size={16}/></a></div></section>
       <section className="newsletter"><Sparkles size={19}/><div><h2>A little inspiration, now and then.</h2><p>Thoughtful destinations and remarkable stays, delivered occasionally.</p></div><form onSubmit={e=>{e.preventDefault();notify('Thank you — you are on the list.')}}><input type="email" required placeholder="Your email address" aria-label="Email address"/><button type="submit">Join us <ArrowRight size={15}/></button></form></section>
     </main>}
     <footer><a className="wordmark footer-brand" href="#" onClick={e=>{e.preventDefault();closeStay();}} aria-label="Horizon from VENUS"><span className="brand-mark">H</span><span className="brand-lockup"><span className="brand-name">horizon</span><span className="brand-signature">from VENUS</span></span></a><span>Extraordinary stays, thoughtfully found.</span><div><a href="#about">About</a><a href="#stays">Explore</a><a href="#faq">Help & FAQs</a></div><small>© {new Date().getFullYear()} Horizon from VENUS. Preview experience.</small></footer>
     {toast&&<div className="toast">{toast}</div>}
-    {showAccount&&<AccountModal onClose={()=>setShowAccount(false)}/> }
+    {showAccount&&<AccountModal onClose={()=>setShowAccount(false)} onProfileUpdated={profile=>{if(profile.preferred_currency)setCurrency(profile.preferred_currency);}}/> }
+    {lightboxImage&&<div className="lightbox-overlay" role="presentation" onMouseDown={e=>{if(e.target===e.currentTarget)setLightboxImage(null);}}><button className="lightbox-close" onClick={()=>setLightboxImage(null)} aria-label="Close photo viewer"><X/></button><img src={lightboxImage.src} alt={lightboxImage.alt}/><p>{lightboxImage.alt}</p></div> }
   </div>;
 }
 export default App;
