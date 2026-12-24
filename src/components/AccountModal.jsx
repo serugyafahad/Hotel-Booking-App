@@ -4,7 +4,7 @@ import { isSupabaseConfigured, supabase } from '../lib/supabase';
 
 const emptyProfile = { full_name: '', phone: '', preferred_currency: 'USD' };
 
-export default function AccountModal({ onClose }) {
+export default function AccountModal({ onClose, onProfileUpdated }) {
   const [mode, setMode] = useState('signin');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -107,6 +107,7 @@ export default function AccountModal({ onClose }) {
       setError(profileError.message || 'Your profile could not be saved. Please try again.');
     } else {
       setProfile({ ...updated, phone: updated.phone || '' });
+      onProfileUpdated?.(updated);
       setEditingProfile(false);
       setMessage('Your profile has been updated.');
     }
