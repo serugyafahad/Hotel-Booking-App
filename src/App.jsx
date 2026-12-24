@@ -12,7 +12,7 @@ const stays = [
   { id: 5, name: 'Maison Solène', place: 'Provence, France', price: 245, rating: '4.91', reviews: 163, tag: 'Countryside calm', image: 'photo-1494526585095-c41746248156', description: 'A relaxed country house surrounded by the landscapes, markets and slow pleasures of Provence.', images: ['photo-1494526585095-c41746248156','photo-1600607687939-ce8a6c25118c','photo-1600607687920-4e2a09cf159d'], amenities: ['Country garden','Seasonal breakfast','Complimentary Wi-Fi','Bicycle hire','Pool'], rooms: [{name:'Classic country room',detail:'Queen bed · 24 m² · Garden view',price:245},{name:'Lavender suite',detail:'King bed · 40 m² · Sitting area',price:335}] },
   { id: 6, name: 'Northlight Retreat', place: 'Reykjavík, Iceland', price: 390, rating: '4.97', reviews: 82, tag: 'Nature immersed', image: 'photo-1470770841072-f978cf4d019e', description: 'A design-led refuge for wide skies, dramatic landscapes and the restorative quiet of the Icelandic outdoors.', images: ['photo-1470770841072-f978cf4d019e','photo-1518837695005-2083093ee35b','photo-1600607687939-ce8a6c25118c'], amenities: ['Landscape views','Hot tub','Breakfast included','Complimentary Wi-Fi','Guided excursions'], rooms: [{name:'Northern light room',detail:'King bed · 29 m² · Mountain view',price:390},{name:'Panorama suite',detail:'King bed · 48 m² · Private hot tub',price:540}] }
 ];
-const imageUrl = (id, w=1000) => `https://images.unsplash.com/${id}?auto=format&fit=crop&w=${w}&q=85`;
+const imageUrl = (id, w=1000) => id?.startsWith('http') ? id : `https://images.unsplash.com/${id}?auto=format&fit=crop&w=${w}&q=85`;
 const money = n => new Intl.NumberFormat('en-US',{style:'currency',currency:'USD',maximumFractionDigits:0}).format(n);
 
 function App() {
@@ -52,11 +52,50 @@ function App() {
       }
       setAuthUser(user);
       setAccountDataLoading(true);
-      const [savedResult, bookingsResult] = await Promise.all([
-        supabase.from('saved_stays').select('property_id').order('created_at', { ascending: false }),
-        supabase.from('bookings').select('*').order('created_at', { ascending: false })
+
+      // Preserve guest work by importing browser-only saves and demo requests
+      // into the signed-in account. Unique constraints make this safe to retry.
+      let guestSaved = [];
+      let guestTrips = [];
+      try {
+        guestSaved = JSON.parse(localStorage.getItem('horizon-saved') || '[]');
+        guestTrips = JSON.parse(localStorage.getItem('horizon-trips') || '[]');
+      } catch {}
+      const savedRows = [...new Set(guestSaved)].map(property_id => ({ user_id: user.id, property_id }));
+      const bookingRows = guestTrips.filter(item => item.reference && item.stayId && item.stayName && item.place && item.roomName && item.checkIn && item.checkOut && item.guestName && item.email && item.nights > 0).map(item => ({
+        user_id: user.id,
+        reference: item.reference,
+        property_id: item.stayId,
+        property_name: item.stayName,
+        destination: item.place,
+        property_image: imageUrl(item.image, 900),
+        room_name: item.roomName,
+        check_in: item.checkIn,
+        check_out: item.checkOut,
+        guests: Number(item.guests) || 1,
+        guest_name: item.guestName,
+        guest_email: item.email,
+        nights: Number(item.nights),
+        estimated_total: Number(item.total) || 0,
+        currency: 'USD',
+        status: ['request_received','confirmed','cancelled','completed'].includes(item.status) ? item.status : 'request_received',
+        is_demo: true
+      }));
+      const migrations = await Promise.all([
+        savedRows.length ? supabase.from('saved_stays').upsert(savedRows, { onConflict: 'user_id,property_id', ignoreDuplicates: true }) : Promise.resolve({ error: null }),
+        bookingRows.length ? supabase.from('bookings').upsert(bookingRows, { onConflict: 'reference', ignoreDuplicates: true }) : Promise.resolve({ error: null })
       ]);
       if (!active) return;
+
+      const [savedResult, bookingsResult, profileResult] = await Promise.all([
+        supabase.from('saved_stays').select('property_id').order('created_at', { ascending: false }),
+        supabase.from('bookings').select('*').order('created_at', { ascending: false }),
+        supabase.from('profiles').select('full_name, phone, preferred_currency').eq('id', user.id).maybeSingle()
+      ]);
+      if (!active) return;
+      if (migrations.some(result => result.error)) {
+        notify('Some guest data could not be imported. Your original browser data has been preserved.');
+      }
       if (savedResult.error || bookingsResult.error) {
         notify('We could not refresh all of your account data. Please try again.');
       } else {
@@ -79,6 +118,17 @@ function App() {
           status: item.status,
           createdAt: item.created_at
         })));
+      }
+      if (!profileResult.error && profileResult.data) {
+        const fullName = profileResult.data.full_name || user.user_metadata?.full_name || '';
+        const nameParts = fullName.trim().split(/\\s+/);
+        setGuest(current => ({
+          ...current,
+          first: current.first || nameParts.shift() || '',
+          last: current.last || nameParts.join(' '),
+          email: current.email || user.email || '',
+          phone: current.phone || profileResult.data.phone || ''
+        }));
       }
       setAccountDataLoading(false);
     };
