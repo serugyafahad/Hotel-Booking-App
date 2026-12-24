@@ -171,3 +171,13 @@
 .account-profile .account-error,.account-profile .account-message{width:100%}
 .account-form button:disabled,.account-profile button:disabled{opacity:.6;cursor:wait}
 @media(max-width:600px){.account-profile-facts{grid-template-columns:1fr 1fr}.account-profile-form{gap:14px}}
+
+
+/* Saved stays collection */
+.saved-page{max-width:1180px;width:84%;min-height:70vh;margin:0 auto;padding:42px 0 110px}
+.saved-page>h1{font:400 clamp(42px,5vw,62px)/1.08 'Playfair Display',serif;letter-spacing:-1.5px;margin:18px 0 10px;color:var(--forest)}
+.saved-page>h1 em{color:#a68c69;font-weight:400}
+.saved-stay-grid{margin-top:30px}
+.saved-nav-button{display:inline-flex;align-items:center;gap:7px}
+@media(max-width:720px){.saved-page{width:90%;padding:25px 0 75px}}
+@media(max-width:640px){.saved-nav-button{font-size:0!important;padding:9px!important;width:36px;height:36px;justify-content:center}.saved-nav-button svg{width:16px;height:16px}}
