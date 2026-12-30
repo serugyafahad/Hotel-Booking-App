@@ -15,12 +15,16 @@ export default function ProtectedRoute({ children }) {
     }
 
     let active = true;
-    supabase.auth.getUser().then(({ data, error }) => {
-      if (active) setState(!error && data?.user ? 'signed-in' : 'signed-out');
+    let authEventReceived = false;
+    const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, session) => {
+      authEventReceived = true;
+      if (active) setState(session?.user ? 'signed-in' : 'signed-out');
     });
 
-    const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, session) => {
-      if (active) setState(session?.user ? 'signed-in' : 'signed-out');
+    supabase.auth.getUser().then(({ data, error }) => {
+      if (active && !authEventReceived) {
+        setState(!error && data?.user ? 'signed-in' : 'signed-out');
+      }
     });
 
     return () => {
@@ -30,7 +34,7 @@ export default function ProtectedRoute({ children }) {
   }, []);
 
   if (state === 'checking') {
-    return <main className="auth-route-loading" role="status"><LockKeyhole size={22} /><p>Checking your secure session…</p></main>;
+    return <main className="auth-route-loading" role="status" aria-live="polite"><LockKeyhole size={22} /><p>Checking your secure session…</p></main>;
   }
 
   if (state === 'signed-out') {
