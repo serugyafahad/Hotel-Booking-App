@@ -4,8 +4,8 @@ import { isSupabaseConfigured, supabase } from '../lib/supabase';
 
 const emptyProfile = { full_name: '', phone: '', preferred_currency: 'USD' };
 
-export default function AccountModal({ onClose, onProfileUpdated }) {
-  const [mode, setMode] = useState('signin');
+export default function AccountModal({ onClose, onProfileUpdated, initialMode = 'signin' }) {
+  const [mode, setMode] = useState(initialMode);
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [name, setName] = useState('');
@@ -83,13 +83,19 @@ export default function AccountModal({ onClose, onProfileUpdated }) {
         if (authError) throw authError;
         if (data.session) setMessage('Your Horizon account is ready.');
         else setMessage('Check your email for a verification link to finish creating your account.');
+      } else if (mode === 'update-password') {
+        const { error: authError } = await supabase.auth.updateUser({ password });
+        if (authError) throw authError;
+        setPassword('');
+        setMode('signin');
+        setMessage('Your password has been updated successfully.');
       } else if (mode === 'signin') {
         const { error: authError } = await supabase.auth.signInWithPassword({ email, password });
         if (authError) throw authError;
         setMessage('You are signed in.');
       } else {
         const { error: authError } = await supabase.auth.resetPasswordForEmail(email, {
-          redirectTo: window.location.origin
+          redirectTo: `${window.location.origin}/account/recovery`
         });
         if (authError) throw authError;
         setMessage('If an account exists for that address, a password recovery email is on its way.');
@@ -134,7 +140,7 @@ export default function AccountModal({ onClose, onProfileUpdated }) {
     <section className="account-modal" role="dialog" aria-modal="true" aria-labelledby="account-title">
       <button className="modal-close" onClick={onClose} aria-label="Close account dialog"><X/></button>
       <div className="eyebrow"><span/> YOUR HORIZON</div>
-      <h2 id="account-title">{user ? 'Welcome, ' + (profile.full_name || user.user_metadata?.full_name || 'traveller') + '.' : mode === 'signup' ? 'A journey of your own.' : mode === 'recovery' ? 'Find your way back.' : 'Welcome back.'}</h2>
+      <h2 id="account-title">{user ? 'Welcome, ' + (profile.full_name || user.user_metadata?.full_name || 'traveller') + '.' : mode === 'signup' ? 'A journey of your own.' : mode === 'recovery' ? 'Find your way back.' : mode === 'update-password' ? 'Choose a new password.' : 'Welcome back.'}</h2>
       <p className="account-intro">{user ? 'Your account and travel profile are securely connected.' : 'Sign in to keep your travel details together across your devices.'}</p>
       {!isSupabaseConfigured ? <div className="account-setup"><LockKeyhole size={24}/><strong>Secure accounts are being configured.</strong><p>Connect a Supabase project by adding VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY to your local environment and deployment settings. No password is collected until the secure service is configured.</p></div>
       : mode === 'update-password' ? <form className="account-form" onSubmit={submit}><label>NEW PASSWORD<input required type="password" minLength={8} autoComplete="new-password" value={password} onChange={e=>setPassword(e.target.value)} placeholder="At least 8 characters"/></label>{error && <p className="account-error" role="alert">{error}</p>}<button className="primary-action" type="submit" disabled={busy}>{busy?'Updating…':'Update password'} <ArrowRight size={16}/></button></form>

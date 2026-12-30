@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { Country, State, City } from 'country-state-city';
 import worldCountries from 'world-countries';
 import { motion } from 'framer-motion';
@@ -20,7 +21,8 @@ const money = (n, currency='USD', rates={USD:1}) => { const converted = convertC
 const CONTINENTS = ['Africa','Asia','Europe','North America','South America','Oceania','Antarctica'];
 const CURRENCY_OPTIONS = ['USD','UGX','EUR','GBP','KES','TZS','RWF','ZAR','NGN','GHS','ETB','EGP','MAD','XOF','XAF','CAD','AUD','NZD','CHF','JPY','CNY','INR','AED','SAR','TRY','BRL'];
 
-function App() {
+function App({ initialView = 'discover' }) {
+  const navigate = useNavigate();
   const [destination, setDestination] = useState('');
   const [locationOpen, setLocationOpen] = useState(false);
   const [continent, setContinent] = useState('');
@@ -62,8 +64,8 @@ function App() {
   const [trips, setTrips] = useState(() => { try { return JSON.parse(localStorage.getItem('horizon-trips') || '[]'); } catch { return []; } });
   const [authUser, setAuthUser] = useState(null);
   const [accountDataLoading, setAccountDataLoading] = useState(false);
-  const [showTrips, setShowTrips] = useState(false);
-  const [showSaved, setShowSaved] = useState(false);
+  const [showTrips, setShowTrips] = useState(initialView === 'trips');
+  const [showSaved, setShowSaved] = useState(initialView === 'saved');
   const [showAccount, setShowAccount] = useState(false);
   useEffect(() => {
     if (!authUser) {
@@ -328,10 +330,10 @@ function App() {
       setInterestSubmitting(false);
     }
   };
-  const openStay = stay => { setShowTrips(false); setShowSaved(false); setSelectedStay(stay); setSelectedRoom(0); setBookingStep('stay'); setConfirmed(false); setConfirmedReference(''); setLightboxImage(null); window.scrollTo({top:0,behavior:'smooth'}); };
-  const closeStay = () => { setSelectedStay(null); setShowTrips(false); setShowSaved(false); setBookingStep('stay'); setConfirmed(false); };
-  const openTrips = () => { setSelectedStay(null); setShowSaved(false); setShowTrips(true); setMobileMenu(false); window.scrollTo({top:0,behavior:'smooth'}); };
-  const openSaved = () => { setSelectedStay(null); setShowTrips(false); setShowSaved(true); setMobileMenu(false); window.scrollTo({top:0,behavior:'smooth'}); };
+  const openStay = stay => { navigate('/'); setShowTrips(false); setShowSaved(false); setSelectedStay(stay); setSelectedRoom(0); setBookingStep('stay'); setConfirmed(false); setConfirmedReference(''); setLightboxImage(null); window.scrollTo({top:0,behavior:'smooth'}); };
+  const closeStay = () => { setSelectedStay(null); setShowTrips(false); setShowSaved(false); setBookingStep('stay'); setConfirmed(false); navigate('/'); };
+  const openTrips = () => { setSelectedStay(null); setShowSaved(false); setShowTrips(true); setMobileMenu(false); navigate('/trips'); window.scrollTo({top:0,behavior:'smooth'}); };
+  const openSaved = () => { setSelectedStay(null); setShowTrips(false); setShowSaved(true); setMobileMenu(false); navigate('/saved'); window.scrollTo({top:0,behavior:'smooth'}); };
   const cancelDemoTrip = async id => {
     if (authUser && supabase) {
       const { error } = await supabase.from('bookings').update({ status: 'cancelled' }).eq('id', id);
